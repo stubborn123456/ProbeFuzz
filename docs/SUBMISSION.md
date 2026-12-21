@@ -1,6 +1,8 @@
-# 课程交付与 GitHub 发布前核对
+# 课程交付与复核
 
-**本地交付状态**　程序、演示录像和对话公开版已整理。本轮停在发布前，尚无对外仓库地址。
+**公开仓库**　[stubborn123456/ProbeFuzz](https://github.com/stubborn123456/ProbeFuzz)　·　[完整项目 ZIP](https://github.com/stubborn123456/ProbeFuzz/archive/refs/heads/main.zip)　·　[演示视频 MP4](https://raw.githubusercontent.com/stubborn123456/ProbeFuzz/main/video/demo.mp4)
+
+课程材料在 `main` 分支。查看源代码和逐章对话可直接使用 GitHub。按章节播放、对话检索与交互报告需要下载项目并解压。
 
 | 课程要求 | 查看位置 | 可验证的内容 |
 | --- | --- | --- |
@@ -9,7 +11,7 @@
 | 捕获错误并输出 Bug | [成绩统计器](../demo_target/gradebook.py) · [实录简报](../video/brief.html) | 第 10 步后未处理除零异常、退出码 1、重放复现 |
 | 成功运行平台的录像 | [MP4](../video/demo.mp4) · [分段讲解](../video/README.md) | 3 分 08 秒。含已知缺陷、修复版、学生管理和第三方软件 |
 | 开发和调试的模型交互 | [会话索引](../prompt/README.md) · [本地搜索](../prompt/index.html) | 逐条消息、对话分支、中断、3 份附件及导出截点 |
-| GitHub 开源 | [许可文件](../LICENSE) | 公开发布后还需核验仓库首页、新检出和视频可访问性 |
+| GitHub 开源 | [stubborn123456/ProbeFuzz](https://github.com/stubborn123456/ProbeFuzz) · [MIT 许可证](../LICENSE) | 可用浏览器下载，也可使用 Git 克隆，见[验收记录](TEST_RESULTS.md) |
 
 ## 先用两分钟核对材料
 
@@ -44,9 +46,16 @@ python code/main.py
 - [对话](../prompt/README.md)只含相关用户和助手可见文本及用户附件。公开版移除自动生成的个人附件路径，保留当时的问题、失败记录与原文中的课程路径。正文与阶段总结分开。历史消息中的示例命令不属于当前安装说明。
 - 只提交准备好的源码树。开发机的 `code/data/`、`StudentManager/bin/`、原始会话导出、桌面采集素材、外部程序、本机 Git 配置及恢复包不属于公开材料。
 
-## 发布时再完成
+## 独立下载和复核
 
-1. 确认使用的 GitHub 账号和仓库名。推荐仓库名 `ProbeFuzz`，简介可写“Windows 桌面应用测试平台，支持可视化用例、异常捕获、独立重放和修复对照”。
-2. 从干净的发布副本推送到空仓库。应能直接看到源码与各级目录。若选择网页上传，解压后提交目录中的文件，并检查隐藏文件是否包含在内。录像单文件大小可按 [GitHub 文件大小说明](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)核对。
-3. 从未登录的浏览器访问首页，核对许可证、可读的 Markdown 对话和可下载的 `video/demo.mp4`。离线 HTML 请下载整个项目后使用。
-4. 再从远程仓库重新下载到新目录，先运行材料检查，再按上文启动。最终向老师提交可公开访问的仓库地址，记录当时的提交版本和验证日期。
+无需登录即可获取公开版本。网页下载请用上方的 ZIP 链接。使用 Git 时，在尚无同名目录的位置打开 PowerShell。
+
+```powershell
+git clone https://github.com/stubborn123456/ProbeFuzz.git
+Set-Location -LiteralPath .\ProbeFuzz
+git rev-parse HEAD
+python -B code/scripts/check_submission.py --release
+Get-FileHash -Algorithm SHA256 -LiteralPath .\video\demo.mp4
+```
+
+录像文件的 SHA-256 为 `6e059d390427a677976252860aafb944d9483f1e39c9498db752310dda18d97c`。预期时长 187.92 秒，35 条字幕，4 次正式运行。对话清单含 52 个会话段、551 条可见消息和 3 份附件。检查的范围和原始对话导出时间见[归档边界](../prompt/README.md)。

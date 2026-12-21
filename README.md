@@ -4,13 +4,15 @@
 
 输入待测软件所在目录，选定入口和测试用例，ProbeFuzz 就会启动目标、操作窗口并检查结果。若进程异常退出，平台会保留最后操作、退出码与可用的异常栈，并支持在独立进程中重放。
 
-**[演示视频 · 3 分 08 秒](video/demo.mp4)**　·　[视频章节与复现步骤](video/README.md)　·　[开发与调试对话](prompt/README.md)　·　[提交核对表](docs/SUBMISSION.md)
+**[下载演示视频 · 3 分 08 秒](https://raw.githubusercontent.com/stubborn123456/ProbeFuzz/main/video/demo.mp4)**　·　[视频章节与复现步骤](video/README.md)　·　[开发与调试对话](prompt/README.md)　·　[课程核对表](docs/SUBMISSION.md)
 
-[![演示视频封面，点击查看 MP4](video/poster.jpg)](video/demo.mp4)
+[下载完整项目 ZIP](https://github.com/stubborn123456/ProbeFuzz/archive/refs/heads/main.zip) 后解压，双击 `video/index.html` 可按章节播放，双击 `prompt/index.html` 可搜索对话。离线阅读和观看无需安装 Python。
+
+[![演示视频封面，点击查看仓库内的 MP4 文件](video/poster.jpg)](video/demo.mp4)
 
 **录像中的问题**　Gradebook 添加 48 分后筛选及格成绩，列表变空。第 10 步计算平均值时触发 `ZeroDivisionError`，平台在第 11 步观察到进程退出。重放指纹一致，修复版通过同一份 22 步用例。这是自编程序中保留的教学缺陷。
 
-同一段录像还展示了 StudentManager 新增学生的 10 步用例，以及 Notepad++ 的 41 步文档验证。[四次正式运行的简报](video/brief.html)中三次通过、一次目标崩溃。下载项目并解压后，可以直接打开 [video/index.html](video/index.html) 按章节播放，或用 [prompt/index.html](prompt/index.html) 全文搜索对话。阅读材料无需安装 Python。
+同一段录像还展示了 StudentManager 新增学生的 10 步用例，以及 Notepad++ 的 41 步文档验证。[四次正式运行的简报](video/brief.html)中三次通过、一次目标崩溃。离线简报和其他 HTML 报告请在解压后打开。
 
 [课程实验报告 · 两页 PDF](output/pdf/ProbeFuzz-Desktop-Study.pdf) · [同内容离线网页](docs/reports/desktop-study.html)
 
@@ -81,11 +83,13 @@ ProbeFuzz 从待测软件目录选择入口，在独立进程中运行目标。W
 
 ## 安装
 
+[下载项目 ZIP](https://github.com/stubborn123456/ProbeFuzz/archive/refs/heads/main.zip) 并解压，或运行 `git clone https://github.com/stubborn123456/ProbeFuzz.git`。进入包含 `README.md` 的目录，在 PowerShell 中运行以下命令。
+
 ```powershell
 # 在本地项目根目录安装依赖
 python -m pip install -r code/requirements.txt
 
-# 仅使用 StudentManager 时需要构建，Gradebook 实验可跳过
+# 若要测试 StudentManager，先构建该应用。Gradebook 实验可跳过此步
 .\StudentManager\build.cmd
 ```
 

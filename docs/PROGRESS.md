@@ -1,8 +1,10 @@
 # ProbeFuzz 项目进度
 
-更新于 2026-12-21 · 第十轮 · 课程材料与发布准备
+更新于 2026-12-21 · 第十一轮 · GitHub 开源与独立下载验证
 
-**本轮交付**　[实录 MP4](../video/demo.mp4) · [视频章节与操作指南](../video/README.md) · [实录简报](../video/brief.html) · [逐条对话](../prompt/README.md) · [发布前核对表](SUBMISSION.md)
+**公开仓库**　[stubborn123456/ProbeFuzz](https://github.com/stubborn123456/ProbeFuzz)　·　[项目 ZIP](https://github.com/stubborn123456/ProbeFuzz/archive/refs/heads/main.zip)　·　[独立验证记录](TEST_RESULTS.md)
+
+**第十轮交付**　[实录 MP4](../video/demo.mp4) · [视频章节与操作指南](../video/README.md) · [实录简报](../video/brief.html) · [逐条对话](../prompt/README.md) · [课程核对表](SUBMISSION.md)
 
 录像中 Gradebook 捕获一个可复现的教学缺陷，修复版通过同一条 22 步用例。StudentManager 和 Notepad++ 的演示流程通过。核对材料时修复了平台在同一时刻连续导出简报可能重名的问题。
 
@@ -31,7 +33,7 @@
 | README 和 code | 已有，随版本更新 | [使用说明](../README.md) · [源代码](../code/) · [测试说明](testing.md) |
 | video | 已录制并回读 | [副屏实录](../video/demo.mp4)含中文旁白、字幕和章节，另附[实录数据](../video/evidence.json) |
 | prompt 开发与调试对话 | 已整理可取得的记录 | [逐章原文及三份附件](../prompt/README.md)保留分支和中断，列明来源、脱敏、早期转贴和第十轮截点 |
-| GitHub 开源 | 待发布 | [本地提交准备](SUBMISSION.md)已完成，本轮未创建或推送远程仓库 |
+| GitHub 开源 | 已公开 | [stubborn123456/ProbeFuzz](https://github.com/stubborn123456/ProbeFuzz) · [下载与独立复核](SUBMISSION.md) |
 
 ## 当前边界
 

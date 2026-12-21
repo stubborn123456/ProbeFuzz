@@ -1,12 +1,17 @@
 # ProbeFuzz 变更记录
 
+## 2026-12-21 · 第十一轮 · GitHub 公开发布
+
+- [stubborn123456/ProbeFuzz](https://github.com/stubborn123456/ProbeFuzz) 的 `main` 分支提供源代码、MIT 许可证、实录视频与对话归档。代码、录像和对话归档保持第十轮验收时的内容。
+- 首页提供[整包下载](https://github.com/stubborn123456/ProbeFuzz/archive/refs/heads/main.zip)与[视频直链](https://raw.githubusercontent.com/stubborn123456/ProbeFuzz/main/video/demo.mp4)。[核对表](SUBMISSION.md)列出独立检出和校验步骤。
+
 ## 2026-12-21 · 第十轮 · 演示、对话与提交检查
 
 - [课程录像](../video/README.md)覆盖目录输入、已知教学缺陷、独立重放、版本对照、StudentManager、Notepad++ 与简报导出。提供离线章节播放器、中文旁白与字幕、实际导出的简报和结构化实测数据。
 - [开发与调试对话](../prompt/README.md)保留 Antigravity 与四条 Codex 会话的可见消息，附原有粘贴材料和截图。共享历史按轮次核对后只列一次。
 - [材料检查脚本](../code/scripts/check_submission.py)可在本地副本和解压后的发布目录中运行。新增字幕、文件、对话正文及生成物检查。
 - 修复同一时刻多次导出简报可能发生的文件重名。原文件保留，新增文件带递增编号，报告中心按文件名排序仍能定位最近导出的一份。
-- 本轮准备本地版本和干净的公开副本。GitHub 远程发布待完成。
+- 本轮准备本地版本和干净的公开副本。后续发布记录见第十一轮。
 
 ## 2026-12-21 · 第九轮 C · Notepad++ 功能与兼容性
 

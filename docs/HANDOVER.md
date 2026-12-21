@@ -1,6 +1,8 @@
 # 中断后怎样接着做
 
-本机项目位于 `D:\probe-fuzz`。**第十轮的恢复点为本地 Git 标签 `round-10-verified`**。`round-09c-verified` 保留 Notepad++ 验证。`round-09b-verified` 保留 7-Zip 验证。`round-09a-verified` 保留 SumatraPDF 验证。`round-08-verified` 保留通用性实测和报告中心。`round-07-verified` 保留修复对照，`round-06-verified` 保留编辑器。先核对工作区现状，保留用户新增工作。[交付说明](SUBMISSION.md)列出了录像、开发对话、验证方法与仍待完成的远程发布。
+公开版本见 [stubborn123456/ProbeFuzz](https://github.com/stubborn123456/ProbeFuzz)，默认分支为 `main`。直接克隆后可按[课程核对表](SUBMISSION.md)验证。下文中的本机路径和本地标签仅供原开发环境恢复。
+
+本机项目位于 `D:\probe-fuzz`。**第十轮的恢复点为本地 Git 标签 `round-10-verified`**。`round-09c-verified` 保留 Notepad++ 验证。`round-09b-verified` 保留 7-Zip 验证。`round-09a-verified` 保留 SumatraPDF 验证。`round-08-verified` 保留通用性实测和报告中心。`round-07-verified` 保留修复对照，`round-06-verified` 保留编辑器。先核对工作区现状，保留用户新增工作。[交付说明](SUBMISSION.md)列出了录像、开发对话、公开地址和验证方法。
 
 ## 新会话从这里开始
 
@@ -28,7 +30,7 @@ Set-Location -LiteralPath 'D:\probe-fuzz\code'
 3. 若从 Git 新检出，先双击 [StudentManager/build.cmd](../StudentManager/build.cmd) 构建程序。双击 [ProbeFuzz.cmd](../code/ProbeFuzz.cmd)，从首页选择“学生管理”，检查 `--demo` 后运行 30 步用例。另可在“载入示例”菜单选择其余五条。演示模式无需读取日常名册。用“异常流程”重新验证 Gradebook 的 `ZeroDivisionError` 和重放。详见[实测结果](TEST_RESULTS.md)。
 4. [界面控制器](../code/app/ui.py)管理配置、任务与消息队列，[界面布局](../code/app/ui_layout.py)及[主题](../code/app/ui_theme.py)负责呈现。[图形执行器](../code/app/gui_campaign.py)调用[下拉框操作](../code/app/gui_combo.py)。若选择超时，按[排查方法](testing.md#gradebook-筛选项超时)核对两个事件。
 5. 点击“载入示例 → 编辑器示例”或按照[编辑器指南](editor.md)新建用例。编辑器由[数据层](../code/app/scenario_editor.py)、[界面控制器](../code/app/ui_editor.py)和[布局](../code/app/ui_editor_layout.py)组成，复用 [gui_scenarios.py](../code/app/gui_scenarios.py) 校验步骤。保留个人用例目录 `code/data/scenarios/` 和历史运行目录。
-6. 双击 [ProbeFuzz.cmd](../code/ProbeFuzz.cmd)，从 **修复对照** 选择 **最近报告** 或 **开始对照**。[对照控制器](../code/app/gradebook_comparison.py)、[页面](../code/app/ui_comparison.py)和[报告](../code/app/compare_report.py)保留实测结果。第七轮最后一组在 `code/data/comparisons/compare-20261220-131712-066545/index.html`。从纯 Git 新检出时需要重新运行。详见[实验指南](comparison.md)。最终实录、完整交互导出和开源发布仍待完成。
+6. 双击 [ProbeFuzz.cmd](../code/ProbeFuzz.cmd)，从 **修复对照** 选择 **最近报告** 或 **开始对照**。[对照控制器](../code/app/gradebook_comparison.py)、[页面](../code/app/ui_comparison.py)和[报告](../code/app/compare_report.py)保留实测结果。第七轮最后一组在 `code/data/comparisons/compare-20261220-131712-066545/index.html`。从纯 Git 新检出时需要重新运行。详见[实验指南](comparison.md)。课程实录和对话归档见下文第 11 项。
 7. 在平台中打开 **报告中心**。本机保留第八轮八条正式记录和[公开简报](reports/desktop-brief.html)。[操作指南](reports.md)给出两款应用的复现步骤。结果由[事件整理模块](../code/app/gui_results.py)生成，[明细页](../code/app/gui_html.py)和[报告中心](../code/app/ui_reports.py)展示。[历史与核对模块](../code/app/report_library.py)在[简报导出](../code/app/report_brief.py)前核对证据。遇到旧记录缺少摘要时保留其目录。`code/data/exports/` 仅用于本机导出。
 8. 打开[第三方应用实测报告](reports/sumatra-study.html)。从 **载入示例 → SumatraPDF · 双页阅读与缩放** 选择 `D:\probe-fuzz-lab\SumatraPDF-3.6.1-x64`。本地解压目录独立于仓库，换机器请参照[复跑指南](sumatra.md)。CLI 的 `--require-secondary` 要求副屏存在。若目录不存在，不必修改原有 Gradebook 或 StudentManager 示例。独立的测试设置和文档副本位于 `code/data/reader/`。
 
@@ -38,11 +40,13 @@ Set-Location -LiteralPath 'D:\probe-fuzz\code'
 
 11. 第十轮实录、离线播放器和简报在 [video](../video/README.md)，交互记录和附件见 [prompt](../prompt/README.md)。根目录运行 `python code/scripts/check_submission.py`。本次录制数据独立存放在第十轮备份目录的 `verification/capture/master01`，没有混入历史报告中心。
 
-## 第十轮本地副本
+## 发布与本地副本
 
-- `D:\probe-fuzz-release\round-10\ProbeFuzz` 是待发布的干净副本，使用单独的本地 Git 历史。相邻 ZIP 可解压复查。后续修改请回到开发项目，重新核对后再更新发布副本。
+- 第十一轮的发布副本位于 `D:\probe-fuzz-release\round-11\ProbeFuzz`，跟踪远程 `main` 分支。开发仓库与公开仓库的提交历史相互独立。后续发布仍应核对公开副本。开发日志与私有备份保留在本机。
+
+- `D:\probe-fuzz-release\round-10\ProbeFuzz` 是第十轮末冻结的干净副本，使用单独的本地 Git 历史。相邻 ZIP 可解压复查。后续修改请回到开发项目，重新核对后再更新发布副本。
 - `D:\probe-fuzz-backups\round10-20261221-1057` 仅供本机恢复。`before.zip` 对应第九轮 C 结束时的工作区，`handover.zip` 对应本轮交接，`handover.bundle` 保存开发历史。`private` 和 `verification` 存放私有核对底稿、测试记录和录制素材。这些目录不属于提交材料。
-- 本地版本不代表已经开源。只有在仓库创建、推送和公开访问都核对后，才能将 GitHub 状态改成已发布。
+- 公开检出后先执行 `python -B code/scripts/check_submission.py --release`，再开始构建或测试。详见[验证记录](TEST_RESULTS.md)。
 
 ## 需要恢复时
 

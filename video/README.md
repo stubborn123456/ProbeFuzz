@@ -1,6 +1,6 @@
 # 课程实录 · 从选择目录到复现崩溃
 
-[下载或播放 MP4](demo.mp4) · [离线章节播放器](index.html) · [中文字幕](demo.srt) · [本次测试简报](brief.html) · [实录数据](evidence.json)
+[直接下载 MP4](https://raw.githubusercontent.com/stubborn123456/ProbeFuzz/main/video/demo.mp4) · [仓库内视频](demo.mp4) · [离线章节播放器](index.html) · [中文字幕](demo.srt) · [本次测试简报](brief.html) · [实录数据](evidence.json)
 
 [![ProbeFuzz 成绩统计器演示封面](poster.jpg)](demo.mp4)
 
