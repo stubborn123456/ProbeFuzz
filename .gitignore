@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# 运行数据（可能很大，不提交）
+code/data/runs/
+code/data/scenarios/
+code/data/comparisons/
+code/data/exports/
+code/data/reader/
+code/data/archives/
+code/data/notepad/
+
+# StudentManager is built locally from the C# sources.
+StudentManager/bin/
+StudentManager/obj/
+
+# 临时文件
+*.tmp
+*.log
+*.bak
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local packaging, development transcripts and temporary captures
+.pytest_cache/
+.ruff_cache/
+node_modules/
+/private/
+/release/
+/verification/
+/prompt/private/
+/video/raw/
+*.bundle

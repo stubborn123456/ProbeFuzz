@@ -1,0 +1,1118 @@
+{
+  "schema": 1,
+  "date": "2026-12-21",
+  "environment": "Windows 11 · Python 3.12.7",
+  "scope": "仅统计实录中的四次正式运行。已知教学缺陷用于验证捕获和重放。",
+  "assets": [
+    {
+      "file": "demo.mp4",
+      "size": 18623021,
+      "sha256": "6e059d390427a677976252860aafb944d9483f1e39c9498db752310dda18d97c"
+    },
+    {
+      "file": "demo.srt",
+      "size": 4288,
+      "sha256": "a68076fde3ecb0173b3a4cd6444264b9589cdc92c0adc89b4d1cc8b144758447"
+    },
+    {
+      "file": "poster.jpg",
+      "size": 123980,
+      "sha256": "3343b955dafced3b5ae69fa3aa8eb9fbf419aee849bcef94635eb951998a4b57"
+    },
+    {
+      "file": "brief.html",
+      "size": 6310,
+      "sha256": "95da297c388b2e9dc4bf79ec32e400826f05cb8c5b87f1e5d0f598ffbd792fa0"
+    }
+  ],
+  "sources": [
+    "demo_target/gradebook.py",
+    "demo_target/gradebook_fixed.py",
+    "code/scenarios/gradebook-comparison.json",
+    "code/scenarios/gradebook.json",
+    "code/scenarios/editor-student.json",
+    "code/scenarios/notepad-edit.json",
+    "code/scenarios/notepad-reopen.json"
+  ],
+  "media": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 25,
+    "duration": 187.92,
+    "frames": 4698,
+    "segments": 575,
+    "LUFS": -16.1,
+    "peak": -1.4,
+    "captions": 35,
+    "chapters": [
+      {
+        "name": "空列表能算平均分吗",
+        "start": 0.0
+      },
+      {
+        "name": "选择待测目录与用例",
+        "start": 5.88
+      },
+      {
+        "name": "捕获、定位与重放崩溃",
+        "start": 23.68
+      },
+      {
+        "name": "对照缺陷版与修复版",
+        "start": 66.92
+      },
+      {
+        "name": "在 StudentManager 中新增学生",
+        "start": 96.56
+      },
+      {
+        "name": "用 Notepad++ 验证文档转换",
+        "start": 131.96
+      },
+      {
+        "name": "导出四次正式运行的简报",
+        "start": 168.4
+      }
+    ],
+    "audio_correlation_min": 0.9482
+  },
+  "display": {
+    "method": "仅采样本次应用及子进程的可见窗口。计数为窗口状态变化记录。",
+    "screen": "DISPLAY1",
+    "secondary": true,
+    "records": [
+      {
+        "scene": "Gradebook",
+        "window_state_changes": 7,
+        "samples": 530,
+        "run_ids": [
+          "run-20261221-031349-129265",
+          "run-20261221-031411-765510"
+        ],
+        "primary": 0,
+        "outside": 0,
+        "foreground": 0
+      },
+      {
+        "scene": "修复对照",
+        "window_state_changes": 18,
+        "samples": 715,
+        "run_ids": [
+          "run-20261221-031444-776382",
+          "run-20261221-031451-159456",
+          "run-20261221-031457-342023",
+          "run-20261221-031511-864480",
+          "run-20261221-031521-629761"
+        ],
+        "primary": 0,
+        "outside": 0,
+        "foreground": 0
+      },
+      {
+        "scene": "StudentManager",
+        "window_state_changes": 7,
+        "samples": 1080,
+        "run_ids": [
+          "run-20261221-031558-255067",
+          "run-20261221-031638-130538"
+        ],
+        "primary": 0,
+        "outside": 0,
+        "foreground": 0
+      },
+      {
+        "scene": "Notepad++",
+        "window_state_changes": 16,
+        "samples": 511,
+        "run_ids": [
+          "run-20261221-031755-945252",
+          "run-20261221-031814-966197"
+        ],
+        "primary": 0,
+        "outside": 0,
+        "foreground": 0
+      },
+      {
+        "scene": "报告中心",
+        "window_state_changes": 1,
+        "samples": 184,
+        "run_ids": [],
+        "primary": 0,
+        "outside": 0,
+        "foreground": 0
+      }
+    ]
+  },
+  "formal": [
+    {
+      "run_id": "run-20261221-031349-129265",
+      "started_at": "2026-12-21T03:13:49.152764+00:00",
+      "duration_ms": 15327,
+      "scenario": "成绩统计器 · 空列表平均分和恢复操作",
+      "scenario_status": "crashed",
+      "completed_steps": 10,
+      "total_steps": 22,
+      "checks_passed": 3,
+      "checks_total": 8,
+      "findings": 1,
+      "termination": "target_exit",
+      "exit_code": 1,
+      "last_action_step": 10,
+      "current_step": 11,
+      "entry": "gradebook.py",
+      "steps": [
+        {
+          "step": 1,
+          "op": "set_text",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": "48",
+          "control_name": "Grade (0–100)"
+        },
+        {
+          "step": 2,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "Add grade"
+        },
+        {
+          "step": 3,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "Count: 1 | Average: 48.0",
+          "expected": "Count: 1 | Average: 48.0",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 4,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "Calculate average"
+        },
+        {
+          "step": 5,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "Average: 48.0",
+          "expected": "Average: 48.0",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 6,
+          "op": "expand",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "Filter"
+        },
+        {
+          "step": 7,
+          "op": "select",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "Passing grades"
+        },
+        {
+          "step": 8,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "Apply filter"
+        },
+        {
+          "step": 9,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "No grades match",
+          "expected": "No grades match",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 10,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "Calculate average"
+        },
+        {
+          "step": 11,
+          "op": "assert_text",
+          "status": "interrupted",
+          "actual": null,
+          "expected": "No grades to average",
+          "input": null,
+          "control_name": ""
+        }
+      ]
+    },
+    {
+      "run_id": "run-20261221-031638-130538",
+      "started_at": "2026-12-21T03:16:38.160039+00:00",
+      "duration_ms": 50265,
+      "scenario": "新增学生与核对班级",
+      "scenario_status": "passed",
+      "completed_steps": 10,
+      "total_steps": 10,
+      "checks_passed": 4,
+      "checks_total": 4,
+      "findings": 0,
+      "termination": "cleanup",
+      "exit_code": null,
+      "last_action_step": 7,
+      "current_step": 10,
+      "entry": "StudentManager.exe",
+      "steps": [
+        {
+          "step": 1,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "演示模式",
+          "expected": "演示模式",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 2,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "新增学生"
+        },
+        {
+          "step": 3,
+          "op": "set_text",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": "陆明远",
+          "control_name": "姓名"
+        },
+        {
+          "step": 4,
+          "op": "expand",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "学生班级"
+        },
+        {
+          "step": 5,
+          "op": "select",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "软件二班"
+        },
+        {
+          "step": 6,
+          "op": "collapse",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "学生班级"
+        },
+        {
+          "step": 7,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "保存学生"
+        },
+        {
+          "step": 8,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "13",
+          "expected": "13",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 9,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "陆明远",
+          "expected": "陆明远",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 10,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "S1013  ·  软件二班",
+          "expected": "S1013  ·  软件二班",
+          "input": null,
+          "control_name": ""
+        }
+      ]
+    },
+    {
+      "run_id": "run-20261221-031755-945252",
+      "started_at": "2026-12-21T03:17:55.952319+00:00",
+      "duration_ms": 18984,
+      "scenario": "Notepad++ · 三份文档的编辑、转码与保存",
+      "scenario_status": "passed",
+      "completed_steps": 30,
+      "total_steps": 30,
+      "checks_passed": 17,
+      "checks_total": 17,
+      "findings": 0,
+      "termination": "cleanup",
+      "exit_code": null,
+      "last_action_step": 30,
+      "current_step": 30,
+      "entry": "notepad++.exe",
+      "steps": [
+        {
+          "step": 1,
+          "op": "assert_selected",
+          "status": "passed",
+          "actual": "已选中",
+          "expected": "已选中",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 2,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "ProbeFuzz Demo 2026\r\n软件测试 · 学号 A-01\r\nhello World ✔",
+          "expected": "ProbeFuzz Demo 2026\r\n软件测试 · 学号 A-01\r\nhello World ✔",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 3,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "Windows (CR LF) · UTF-8",
+          "expected": "Windows (CR LF) · UTF-8",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 4,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "全选"
+        },
+        {
+          "step": 5,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "转成大写"
+        },
+        {
+          "step": 6,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "PROBEFUZZ DEMO 2026\r\n软件测试 · 学号 A-01\r\nHELLO WORLD ✔",
+          "expected": "PROBEFUZZ DEMO 2026\r\n软件测试 · 学号 A-01\r\nHELLO WORLD ✔",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 7,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "撤消"
+        },
+        {
+          "step": 8,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "ProbeFuzz Demo 2026\r\n软件测试 · 学号 A-01\r\nhello World ✔",
+          "expected": "ProbeFuzz Demo 2026\r\n软件测试 · 学号 A-01\r\nhello World ✔",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 9,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "恢复"
+        },
+        {
+          "step": 10,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "PROBEFUZZ DEMO 2026\r\n软件测试 · 学号 A-01\r\nHELLO WORLD ✔",
+          "expected": "PROBEFUZZ DEMO 2026\r\n软件测试 · 学号 A-01\r\nHELLO WORLD ✔",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 11,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "转为 Unix 格式 (LF)"
+        },
+        {
+          "step": 12,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "Unix (LF) · UTF-8",
+          "expected": "Unix (LF) · UTF-8",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 13,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "PROBEFUZZ DEMO 2026\n软件测试 · 学号 A-01\nHELLO WORLD ✔",
+          "expected": "PROBEFUZZ DEMO 2026\n软件测试 · 学号 A-01\nHELLO WORLD ✔",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 14,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "保存"
+        },
+        {
+          "step": 15,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "标签页2"
+        },
+        {
+          "step": 16,
+          "op": "assert_selected",
+          "status": "passed",
+          "actual": "已选中",
+          "expected": "已选中",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 17,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "资料 Beta\n第二行 12\n中文 😃",
+          "expected": "资料 Beta\n第二行 12\n中文 😃",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 18,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "Unix (LF) · UTF-8-BOM",
+          "expected": "Unix (LF) · UTF-8-BOM",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 19,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "转为 Windows 格式 (CR LF)"
+        },
+        {
+          "step": 20,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "转为 UTF-16 LE BOM 编码"
+        },
+        {
+          "step": 21,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "资料 Beta\r\n第二行 12\r\n中文 😃",
+          "expected": "资料 Beta\r\n第二行 12\r\n中文 😃",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 22,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "Windows (CR LF) · UTF-16 LE BOM",
+          "expected": "Windows (CR LF) · UTF-16 LE BOM",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 23,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "保存"
+        },
+        {
+          "step": 24,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "标签页1"
+        },
+        {
+          "step": 25,
+          "op": "assert_selected",
+          "status": "passed",
+          "actual": "已选中",
+          "expected": "已选中",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 26,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "复习 C\r\nfinal 97 分",
+          "expected": "复习 C\r\nfinal 97 分",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 27,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "Windows (CR LF) · UTF-16 LE BOM",
+          "expected": "Windows (CR LF) · UTF-16 LE BOM",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 28,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "转为 UTF-8 BOM 编码"
+        },
+        {
+          "step": 29,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "Windows (CR LF) · UTF-8-BOM",
+          "expected": "Windows (CR LF) · UTF-8-BOM",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 30,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "保存"
+        }
+      ]
+    },
+    {
+      "run_id": "run-20261221-031814-966197",
+      "started_at": "2026-12-21T03:18:14.971708+00:00",
+      "duration_ms": 8093,
+      "scenario": "Notepad++ · 新进程只读重开三份文档",
+      "scenario_status": "passed",
+      "completed_steps": 11,
+      "total_steps": 11,
+      "checks_passed": 9,
+      "checks_total": 9,
+      "findings": 0,
+      "termination": "cleanup",
+      "exit_code": null,
+      "last_action_step": 8,
+      "current_step": 11,
+      "entry": "notepad++.exe",
+      "steps": [
+        {
+          "step": 1,
+          "op": "assert_selected",
+          "status": "passed",
+          "actual": "已选中",
+          "expected": "已选中",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 2,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "PROBEFUZZ DEMO 2026\n软件测试 · 学号 A-01\nHELLO WORLD ✔",
+          "expected": "PROBEFUZZ DEMO 2026\n软件测试 · 学号 A-01\nHELLO WORLD ✔",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 3,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "Unix (LF) · UTF-8",
+          "expected": "Unix (LF) · UTF-8",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 4,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "标签页2"
+        },
+        {
+          "step": 5,
+          "op": "assert_selected",
+          "status": "passed",
+          "actual": "已选中",
+          "expected": "已选中",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 6,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "资料 Beta\r\n第二行 12\r\n中文 😃",
+          "expected": "资料 Beta\r\n第二行 12\r\n中文 😃",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 7,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "Windows (CR LF) · UTF-16 LE BOM",
+          "expected": "Windows (CR LF) · UTF-16 LE BOM",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 8,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "标签页1"
+        },
+        {
+          "step": 9,
+          "op": "assert_selected",
+          "status": "passed",
+          "actual": "已选中",
+          "expected": "已选中",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 10,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "复习 C\r\nfinal 97 分",
+          "expected": "复习 C\r\nfinal 97 分",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 11,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "Windows (CR LF) · UTF-8-BOM",
+          "expected": "Windows (CR LF) · UTF-8-BOM",
+          "input": null,
+          "control_name": ""
+        }
+      ]
+    }
+  ],
+  "crash": {
+    "entry": "demo_target/gradebook.py",
+    "line": 116,
+    "condition": "空列表求平均分",
+    "action": "Calculate average",
+    "fingerprint": "unhandled_exception|0x00000001|ZeroDivisionError|ZeroDivisionError: division by zero",
+    "exception": "ZeroDivisionError: division by zero",
+    "kind": "unhandled_exception",
+    "replay": {
+      "run_id": "run-20261221-031411-765510",
+      "started_at": "2026-12-21T03:14:11.771010+00:00",
+      "duration_ms": 8108,
+      "scenario": "成绩统计器 · 空列表平均分和恢复操作",
+      "scenario_status": "crashed",
+      "completed_steps": 10,
+      "total_steps": 11,
+      "checks_passed": 3,
+      "checks_total": 4,
+      "findings": 1,
+      "termination": "target_exit",
+      "exit_code": 1,
+      "last_action_step": 10,
+      "current_step": 11,
+      "entry": "gradebook.py",
+      "steps": [
+        {
+          "step": 1,
+          "op": "set_text",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": "48",
+          "control_name": "Grade (0–100)"
+        },
+        {
+          "step": 2,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "Add grade"
+        },
+        {
+          "step": 3,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "Count: 1 | Average: 48.0",
+          "expected": "Count: 1 | Average: 48.0",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 4,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "Calculate average"
+        },
+        {
+          "step": 5,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "Average: 48.0",
+          "expected": "Average: 48.0",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 6,
+          "op": "expand",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "Filter"
+        },
+        {
+          "step": 7,
+          "op": "select",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "Passing grades"
+        },
+        {
+          "step": 8,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "Apply filter"
+        },
+        {
+          "step": 9,
+          "op": "assert_text",
+          "status": "passed",
+          "actual": "No grades match",
+          "expected": "No grades match",
+          "input": null,
+          "control_name": ""
+        },
+        {
+          "step": 10,
+          "op": "invoke",
+          "status": "performed",
+          "actual": null,
+          "expected": null,
+          "input": null,
+          "control_name": "Calculate average"
+        },
+        {
+          "step": 11,
+          "op": "assert_text",
+          "status": "interrupted",
+          "actual": null,
+          "expected": "No grades to average",
+          "input": null,
+          "control_name": ""
+        }
+      ]
+    },
+    "replay_result": "Reproduced",
+    "same_fingerprint": true,
+    "independent_process": true
+  },
+  "comparison": {
+    "status": "verified",
+    "message": "除零异常已复现。修复版通过 22 步，两版的 14 步正常流程均通过。",
+    "stages": [
+      {
+        "key": "original",
+        "entry": "gradebook.py",
+        "status": "crashed",
+        "run_id": "run-20261221-031444-776382",
+        "completed": 10,
+        "total": 22,
+        "checks": {
+          "3": "Count: 1 | Average: 48.0",
+          "5": "Average: 48.0",
+          "9": "No grades match"
+        },
+        "exception": "ZeroDivisionError",
+        "last_action": 10,
+        "current_step": 11,
+        "matched": true
+      },
+      {
+        "key": "replay",
+        "entry": "gradebook.py",
+        "status": "crashed",
+        "run_id": "run-20261221-031451-159456",
+        "completed": 10,
+        "total": 11,
+        "checks": {
+          "3": "Count: 1 | Average: 48.0",
+          "5": "Average: 48.0",
+          "9": "No grades match"
+        },
+        "exception": "ZeroDivisionError",
+        "last_action": 10,
+        "current_step": 11,
+        "matched": true
+      },
+      {
+        "key": "fixed",
+        "entry": "gradebook_fixed.py",
+        "status": "passed",
+        "run_id": "run-20261221-031457-342023",
+        "completed": 22,
+        "total": 22,
+        "checks": {
+          "3": "Count: 1 | Average: 48.0",
+          "5": "Average: 48.0",
+          "9": "No grades match",
+          "11": "No grades to average",
+          "14": "Count: 1 | Average: 82.0",
+          "16": "Average: 82.0",
+          "20": "Count: 2 | Average: 65.0",
+          "22": "Average: 65.0"
+        },
+        "exception": "",
+        "last_action": 21,
+        "current_step": 22,
+        "matched": true
+      },
+      {
+        "key": "normal_original",
+        "entry": "gradebook.py",
+        "status": "passed",
+        "run_id": "run-20261221-031511-864480",
+        "completed": 14,
+        "total": 14,
+        "checks": {
+          "4": "Count: 1 | Average: 82.0",
+          "7": "Count: 2 | Average: 65.0",
+          "10": "Selected grade: 82",
+          "14": "Count: 1 | Average: 82.0"
+        },
+        "exception": "",
+        "last_action": 13,
+        "current_step": 14,
+        "matched": true
+      },
+      {
+        "key": "normal_fixed",
+        "entry": "gradebook_fixed.py",
+        "status": "passed",
+        "run_id": "run-20261221-031521-629761",
+        "completed": 14,
+        "total": 14,
+        "checks": {
+          "4": "Count: 1 | Average: 82.0",
+          "7": "Count: 2 | Average: 65.0",
+          "10": "Selected grade: 82",
+          "14": "Count: 1 | Average: 82.0"
+        },
+        "exception": "",
+        "last_action": 13,
+        "current_step": 14,
+        "matched": true
+      }
+    ]
+  },
+  "editor": {
+    "trial": "run-20261221-031558-255067",
+    "steps": 7,
+    "controls": 96
+  },
+  "notepad": {
+    "version": "8.9.9.1",
+    "language": "zh-cn",
+    "sessions": 2,
+    "completed_steps": 41,
+    "checks_passed": 26,
+    "byte_comparisons": 6,
+    "input": {
+      "01 课程笔记.txt": {
+        "bytes": 65,
+        "sha256": "afcc87907e3d6dac23b47289654758172e267b9c7e494f60ed13ee1a8a501b5d",
+        "encoding": "UTF-8",
+        "eol": "CRLF",
+        "text": "ProbeFuzz Demo 2026\r\n软件测试 · 学号 A-01\r\nhello World ✔"
+      },
+      "02 编码验证.txt": {
+        "bytes": 39,
+        "sha256": "490bdace07d3523413bded9850f1d13653665f6d3f97a03f8cebd28565cf118f",
+        "encoding": "UTF-8-BOM",
+        "eol": "LF",
+        "text": "资料 Beta\n第二行 12\n中文 😃"
+      },
+      "03 复习记录.txt": {
+        "bytes": 34,
+        "sha256": "d9675b3bb16823f4b7231e599391d29b5827ea7125f4b03940b3862853540bc0",
+        "encoding": "UTF-16 LE BOM",
+        "eol": "CRLF",
+        "text": "复习 C\r\nfinal 97 分"
+      }
+    },
+    "expected": {
+      "01 课程笔记.txt": {
+        "bytes": 63,
+        "sha256": "46e6321b5a465e3a05682c131e1a82b4f63221d69baeb286740efac0919b4909",
+        "encoding": "UTF-8",
+        "eol": "LF",
+        "text": "PROBEFUZZ DEMO 2026\n软件测试 · 学号 A-01\nHELLO WORLD ✔"
+      },
+      "02 编码验证.txt": {
+        "bytes": 46,
+        "sha256": "0cf8fc6a48a8c7699881e1182087d49b0770f3249cc1a34792f72a6a72d86621",
+        "encoding": "UTF-16 LE BOM",
+        "eol": "CRLF",
+        "text": "资料 Beta\r\n第二行 12\r\n中文 😃"
+      },
+      "03 复习记录.txt": {
+        "bytes": 25,
+        "sha256": "43e1d7cb57896f66128a118dfb0493d72e19bc3811d775ba534c74502739ac83",
+        "encoding": "UTF-8-BOM",
+        "eol": "CRLF",
+        "text": "复习 C\r\nfinal 97 分"
+      }
+    },
+    "checks": {
+      "bytes": {
+        "01 课程笔记.txt": {
+          "bytes": 63,
+          "sha256": "46e6321b5a465e3a05682c131e1a82b4f63221d69baeb286740efac0919b4909",
+          "encoding": "UTF-8",
+          "eol": "LF",
+          "text": "PROBEFUZZ DEMO 2026\n软件测试 · 学号 A-01\nHELLO WORLD ✔"
+        },
+        "02 编码验证.txt": {
+          "bytes": 46,
+          "sha256": "0cf8fc6a48a8c7699881e1182087d49b0770f3249cc1a34792f72a6a72d86621",
+          "encoding": "UTF-16 LE BOM",
+          "eol": "CRLF",
+          "text": "资料 Beta\r\n第二行 12\r\n中文 😃"
+        },
+        "03 复习记录.txt": {
+          "bytes": 25,
+          "sha256": "43e1d7cb57896f66128a118dfb0493d72e19bc3811d775ba534c74502739ac83",
+          "encoding": "UTF-8-BOM",
+          "eol": "CRLF",
+          "text": "复习 C\r\nfinal 97 分"
+        }
+      },
+      "unchanged": {
+        "01 课程笔记.txt": {
+          "bytes": 63,
+          "sha256": "46e6321b5a465e3a05682c131e1a82b4f63221d69baeb286740efac0919b4909",
+          "encoding": "UTF-8",
+          "eol": "LF",
+          "text": "PROBEFUZZ DEMO 2026\n软件测试 · 学号 A-01\nHELLO WORLD ✔"
+        },
+        "02 编码验证.txt": {
+          "bytes": 46,
+          "sha256": "0cf8fc6a48a8c7699881e1182087d49b0770f3249cc1a34792f72a6a72d86621",
+          "encoding": "UTF-16 LE BOM",
+          "eol": "CRLF",
+          "text": "资料 Beta\r\n第二行 12\r\n中文 😃"
+        },
+        "03 复习记录.txt": {
+          "bytes": 25,
+          "sha256": "43e1d7cb57896f66128a118dfb0493d72e19bc3811d775ba534c74502739ac83",
+          "encoding": "UTF-8-BOM",
+          "eol": "CRLF",
+          "text": "复习 C\r\nfinal 97 分"
+        }
+      }
+    },
+    "status": "passed"
+  }
+}

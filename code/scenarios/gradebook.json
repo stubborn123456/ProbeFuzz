@@ -1,0 +1,19 @@
+{
+  "name": "成绩统计器：添加、选择和筛选",
+  "steps": [
+    {"op": "wait", "target": {"automation_id": "101", "control_type": "Edit"}},
+    {"op": "set_text", "target": {"automation_id": "101", "control_type": "Edit"}, "text": "82"},
+    {"op": "invoke", "target": {"automation_id": "102", "control_type": "Button"}},
+    {"op": "assert_text", "target": {"automation_id": "108", "control_type": "Text"}, "text": "Count: 1 | Average: 82.0"},
+    {"op": "set_text", "target": {"automation_id": "101", "control_type": "Edit"}, "text": "48"},
+    {"op": "invoke", "target": {"automation_id": "102", "control_type": "Button"}},
+    {"op": "assert_text", "target": {"automation_id": "108", "control_type": "Text"}, "text": "Count: 2 | Average: 65.0"},
+    {"op": "select", "target": {"name": "Record 1: 82", "control_type": "ListItem", "parent_id": "105"}},
+    {"op": "invoke", "target": {"automation_id": "106", "control_type": "Button"}},
+    {"op": "assert_text", "target": {"automation_id": "108", "control_type": "Text"}, "text": "Selected grade: 82"},
+    {"op": "expand", "target": {"automation_id": "104", "control_type": "ComboBox"}},
+    {"op": "select", "target": {"name": "Passing grades", "control_type": "ListItem"}},
+    {"op": "invoke", "target": {"automation_id": "107", "control_type": "Button"}},
+    {"op": "assert_text", "target": {"automation_id": "108", "control_type": "Text"}, "text": "Count: 1 | Average: 82.0"}
+  ]
+}

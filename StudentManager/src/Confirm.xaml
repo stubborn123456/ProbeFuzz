@@ -1,0 +1,12 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Style="{StaticResource Dialog}"
+        Title="归档学生" Width="450" SizeToContent="Height" WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="25">
+        <TextBlock x:Name="ConfirmTitle" Text="归档这名学生？" Style="{StaticResource H1}" FontSize="21"/>
+        <TextBlock x:Name="ConfirmBody" Style="{StaticResource Hint}" Margin="0,14,0,20" TextWrapping="Wrap" LineHeight="24"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="CancelArchive" Content="取消" MinWidth="83" IsDefault="True" IsCancel="True"/>
+            <Button x:Name="ConfirmArchive" Content="确认归档" Margin="10,0,0,0" Style="{StaticResource Primary}" MinWidth="101"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

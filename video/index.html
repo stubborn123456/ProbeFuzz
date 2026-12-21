@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>ProbeFuzz · 课程演示</title>
+<style>
+:root{color-scheme:dark;background:#081628;color:#f2f7ff;--text:#b6c9df;--line:#263d58;--mint:#69e1d1;--blue:#92c9ff;font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;line-height:1.62}p,h1,h2{margin:0}a{color:var(--blue);text-underline-offset:.24em}button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;text-align:left;padding:0}a:hover{color:white}button:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}header{border-bottom:1px solid var(--line);background:#10233e}header>div,main{max-width:1570px;margin:auto;padding:0 4vw}header>div{height:70px;display:flex;align-items:center;gap:20px}.brand{font-size:25px;letter-spacing:-.6px}.brand:before{content:"";display:inline-block;width:13px;height:13px;background:var(--mint);border-radius:4px;transform:rotate(14deg);margin-right:11px}header span{color:#c0d2e6;border-left:1px solid #45627e;padding-left:21px}header a{margin-left:auto;font-size:15px}main{padding-block:30px 75px}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:23px}h1{font-size:clamp(26px,2.35vw,36px);letter-spacing:-.5px}.intro p,.sub{color:var(--text);font-size:15px;margin-top:6px}.links{display:flex;align-items:center;gap:19px;font-size:15px;flex-wrap:wrap}.links a:first-child{display:inline-block;border:1px solid var(--line);border-radius:7px;padding:8px 14px;color:white;text-decoration:none;background:#183658}
+.watch{display:grid;grid-template-columns:minmax(0,1fr) minmax(296px,24%);gap:24px;align-items:start}
+video{width:100%;aspect-ratio:16/9;display:block;background:#030e1a;border-radius:11px;outline:1px solid #2e4866}#playing{display:flex;gap:15px;font-size:15px;align-items:baseline;padding:17px 2px;color:#d2e1f1}#clock,.stamp{font-family:Consolas,monospace;color:var(--mint);flex-shrink:0;font-weight:600}aside{background:#0f233c;border:1px solid var(--line);border-radius:13px;padding:17px 16px}h2{font-size:21px;letter-spacing:.2px}.asidehead{display:flex;align-items:baseline;justify-content:space-between;padding:1px 8px 13px 10px;gap:8px}.asidehead span{font-size:13px;color:var(--text)}nav{display:grid;gap:4px}nav button,.voice button{display:flex;align-items:baseline;gap:14px;border-radius:8px;padding:12px 10px;width:100%;font-size:15px}nav button[aria-current=true]{background:#154754;color:white;box-shadow:inset 3px 0 #69e1d1}nav button:hover,.voice button:hover{background:#1a385c}nav .stamp{font-size:14px}nav strong{font-weight:550}.hint{color:var(--text);font-size:13px;line-height:1.9;margin:13px 8px 4px;padding-top:12px;border-top:1px solid var(--line)}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;list-style:none;padding:0;margin:22px 0 36px}.results li{padding:20px 0 14px;border-top:1px solid #365574}.results strong{display:block;font-weight:600;font-size:20px}.value{color:var(--mint);display:inline-block;margin:5px 0 9px;font-size:18px;font-weight:600}.error .value{color:#ffab99}.results p{font-size:15px;color:var(--text)}
+.voice{max-width:1100px}.voice button{border-bottom:1px solid var(--line);border-radius:0;line-height:1.85}.voice .stamp{color:var(--blue)}.voice button[aria-current=true]{color:var(--mint)}summary{cursor:pointer;font-size:18px;font-weight:600;padding:12px 0}.voice p{color:var(--text);font-size:14px;padding-bottom:10px}footer{font-size:14px;color:var(--text);margin-top:32px;border-top:1px solid var(--line);padding-top:22px}footer a{margin-right:13px}
+@media(max-width:1070px){.watch{display:block}nav{grid-template-columns:repeat(2,minmax(0,1fr))}.hint{margin-top:15px}.results{gap:14px}.results strong{font-size:18px}.value{font-size:16px}}
+@media(max-width:700px){main,header>div{padding-inline:15px}main{padding-top:22px}.brand{font-size:21px}header span{display:none}header>div{height:60px}header a{font-size:14px}.links{gap:12px;font-size:14px}.watch nav,.results{grid-template-columns:1fr}aside{padding:12px}.results li{padding:14px 0}.results{gap:5px;margin-bottom:20px}.intro p{font-size:14px}nav button{padding:10px 8px}.voice button{font-size:14px;padding-inline:0}.hint{margin-top:9px}}
+</style>
+</head>
+<body><header><div><strong class="brand">ProbeFuzz</strong><span>软件安全课程项目</span><a href="../prompt/index.html">开发对话 →</a></div></header>
+<main>
+<section class="intro"><div><h1>从选择目录到复现崩溃</h1><p>Windows 应用测试平台　·　03:08　·　1080p　·　中文合成旁白与内嵌中文字幕</p></div>
+<div class="links"><a href="brief.html">本次测试简报 ↗</a><a href="demo.mp4" download>MP4 视频</a><a href="demo.srt" download>字幕</a></div></section>
+<div class="watch">
+<div id="screen">
+<video controls preload="metadata" playsinline poster="poster.jpg" src="demo.mp4" aria-label="ProbeFuzz 课程演示，含中文旁白和画面字幕">可直接打开 <a href="demo.mp4">MP4 视频</a>。</video>
+<div id="playing"><span id="clock">00:00</span><span id="now">选择章节可从对应画面开始播放。</span></div></div>
+<aside><div class="asidehead"><h2>章节</h2><span>点击跳转</span></div>
+<nav aria-label="录像章节"><button type="button" data-at="0.00"><span class="stamp">00:00</span><strong>空列表能算平均分吗？</strong></button>
+<button type="button" data-at="5.88"><span class="stamp">00:05</span><strong>选择目录与用例</strong></button>
+<button type="button" data-at="23.68"><span class="stamp">00:23</span><strong>捕获并重放崩溃</strong></button>
+<button type="button" data-at="66.92"><span class="stamp">01:06</span><strong>缺陷版与修复版对照</strong></button>
+<button type="button" data-at="96.56"><span class="stamp">01:36</span><strong>编辑用例与新增学生</strong></button>
+<button type="button" data-at="131.96"><span class="stamp">02:11</span><strong>Notepad++ 转码与重开</strong></button>
+<button type="button" data-at="168.40"><span class="stamp">02:48</span><strong>核对并导出简报</strong></button></nav>
+<p class="hint">副屏实录。测试脚本操作真实窗口并预选文件和确认项。视频压缩了等待时间，部分控件有放大标注。</p></aside>
+</div>
+<ul class="results">
+<li class="error"><strong>Gradebook</strong><span class="value">1 个可复现的教学缺陷</span><p>第 10 步点击计算平均分，第 11 步观察到进程退出。修复版通过同一条 22 步用例。</p></li>
+<li><strong>StudentManager</strong><span class="value">10 步通过 · 4 项断言</span><p>新增虚构学生后，人数从 12 变成 13。平台还核对了姓名、学号和班级。</p></li>
+<li><strong>Notepad++</strong><span class="value">41 步通过 · 6 次文件比对</span><p>两次运行含 26 项界面断言。三份文档保存后与只读重开后各比对一次，结果均符合预期。</p></li>
+</ul>
+<details class="voice"><summary>逐句查看旁白与时间点</summary><p>选择任意一行可跳转到对应片段。时间显示到整秒，跳转使用原始时间点。</p><button type="button" data-at="0.00"><span class="stamp">00:00</span><span>筛选后，一条成绩也没有了。再点“计算平均分”，会发生什么？</span></button>
+<button type="button" data-at="5.88"><span class="stamp">00:05</span><span>这里演示的是我们用大模型协助开发的桌面测试平台。先输入待测软件所在的目录。</span></button>
+<button type="button" data-at="12.68"><span class="stamp">00:12</span><span>扫描目录后，选择成绩统计器。这个教学程序保留了一个已知缺陷。</span></button>
+<button type="button" data-at="18.08"><span class="stamp">00:18</span><span>加载这条二十二步用例。每一步都写明要操作的控件，或要检查的结果。</span></button>
+<button type="button" data-at="23.68"><span class="stamp">00:23</span><span>启动程序。看右侧的真实窗口，平台填入四十八分，再点击添加。</span></button>
+<button type="button" data-at="29.44"><span class="stamp">00:29</span><span>只有一条成绩时，读到的平均分就是四十八。</span></button>
+<button type="button" data-at="33.20"><span class="stamp">00:33</span><span>展开下拉框，选择只看及格的成绩。</span></button>
+<button type="button" data-at="36.40"><span class="stamp">00:36</span><span>四十八分被过滤掉了。第九步确认，已经没有符合条件的成绩。</span></button>
+<button type="button" data-at="41.40"><span class="stamp">00:41</span><span>第十步再算平均分，窗口消失了。</span></button>
+<button type="button" data-at="44.56"><span class="stamp">00:44</span><span>平台捕获到未处理的除零异常。看下方的调用栈，分母是筛选后的记录数。</span></button>
+<button type="button" data-at="50.92"><span class="stamp">00:50</span><span>最后一次操作在第十步。到了第十一步，平台发现进程已经退出。</span></button>
+<button type="button" data-at="56.80"><span class="stamp">00:56</span><span>选中问题，启动一个新进程，按记录下来的顺序再做一次。</span></button>
+<button type="button" data-at="61.76"><span class="stamp">01:01</span><span>这次的异常指纹和上次一致，问题列表更新为已重放复现。</span></button>
+<button type="button" data-at="66.92"><span class="stamp">01:06</span><span>打开修复对照。平台先核实原版的异常，再把同一条用例交给修复版。</span></button>
+<button type="button" data-at="72.68"><span class="stamp">01:12</span><span>还是四十八分，还是只看及格成绩。</span></button>
+<button type="button" data-at="75.88"><span class="stamp">01:15</span><span>这一次窗口还在，并提示没有可计算的成绩。</span></button>
+<button type="button" data-at="80.00"><span class="stamp">01:20</span><span>再录入一条八十二分的成绩，切回全部记录。两条成绩的平均分是六十五。</span></button>
+<button type="button" data-at="85.80"><span class="stamp">01:25</span><span>为了确认修复没有影响常用操作，两个版本还要各跑一次正常流程。</span></button>
+<button type="button" data-at="91.24"><span class="stamp">01:31</span><span>修复版走完了全部二十二步。两版的十四步正常流程也都通过了。</span></button>
+<button type="button" data-at="96.56"><span class="stamp">01:36</span><span>接下来测试独立的学生管理应用。这里可以选中用例的一部分先试跑。</span></button>
+<button type="button" data-at="102.04"><span class="stamp">01:42</span><span>平台在演示数据里新增一名学生，保存后采集当前窗口的控件。</span></button>
+<button type="button" data-at="107.24"><span class="stamp">01:47</span><span>打开第八步，选中人数控件。原来有十二人，新增一人后，预期值是十三。</span></button>
+<button type="button" data-at="113.64"><span class="stamp">01:53</span><span>正式运行从十二名学生开始。平台打开新增窗口，填入虚构的学生姓名。</span></button>
+<button type="button" data-at="119.64"><span class="stamp">01:59</span><span>接着展开班级列表，选中软件二班，再保存。</span></button>
+<button type="button" data-at="123.48"><span class="stamp">02:03</span><span>保存后，除了人数，还要检查姓名、学号和班级。</span></button>
+<button type="button" data-at="127.76"><span class="stamp">02:07</span><span>十步全部通过，四项断言都读到了预期结果。</span></button>
+<button type="button" data-at="131.96"><span class="stamp">02:11</span><span>最后，选择第三方文本编辑器的便携版目录。平台会准备三份测试文档。</span></button>
+<button type="button" data-at="137.96"><span class="stamp">02:17</span><span>看第一份文档里的英文。先全部转成大写，再撤销，然后重做。</span></button>
+<button type="button" data-at="143.48"><span class="stamp">02:23</span><span>接下来切换标签页，转换另外两份文档的字符编码，并检查换行格式。</span></button>
+<button type="button" data-at="149.36"><span class="stamp">02:29</span><span>保存并关闭后，平台逐字节比对文件。再用新进程打开文档，核对正文和状态栏。</span></button>
+<button type="button" data-at="156.00"><span class="stamp">02:36</span><span>四十一个步骤里有二十六项界面断言。三份文件各比对两次，都与预期一致。</span></button>
+<button type="button" data-at="162.48"><span class="stamp">02:42</span><span>第二份文档从三十九字节变成四十六字节，中文和表情都保留了下来。</span></button>
+<button type="button" data-at="168.40"><span class="stamp">02:48</span><span>在报告中心选中四条正式记录。试跑、重放和修复对照单独保存。</span></button>
+<button type="button" data-at="174.32"><span class="stamp">02:54</span><span>导出的简报中，三次通过，一次崩溃。崩溃来自成绩统计器的教学缺陷。</span></button>
+<button type="button" data-at="180.96"><span class="stamp">03:00</span><span>结论只覆盖刚才的操作。项目里还附有演示视频、用例和测试简报。</span></button></details>
+<footer><p><a href="evidence.json">实录数据</a><a href="README.md">复现说明</a><a href="../prompt/index.html#T52">第十轮对话</a></p>
+<p class="sub">2026 年 12 月 21 日　·　仅统计选中的四次正式运行。通过的结果只适用于演示中的测试条件。</p></footer>
+</main>
+<script>
+const video=document.querySelector("video");
+const chapters=Array.from(document.querySelectorAll("nav button"));
+const cues=Array.from(document.querySelectorAll(".voice button"));
+function current(list,t){
+  const i=list.reduce((best,b,j)=>+b.dataset.at<=t+.001?j:best,0);
+  list.forEach((b,j)=>b.setAttribute("aria-current",String(j===i)));
+  return list[i];
+}
+function tick(){
+  const t=video.currentTime;
+  const num=n=>String(Math.floor(n)).padStart(2,"0");
+  document.getElementById("clock").textContent=num(t/60)+":"+num(t%60);
+  current(chapters,t);
+  document.getElementById("now").textContent=current(cues,t).lastElementChild.textContent;
+}
+for(const btn of [...chapters,...cues]){
+  btn.addEventListener("click",()=>{
+    video.currentTime=Number(btn.dataset.at);
+    if(video.getBoundingClientRect().top<0)document.getElementById("screen").scrollIntoView({block:"start"});
+    tick();
+    video.play().catch(()=>{document.getElementById("now").textContent="请在视频窗口点击播放。"});
+  });
+}
+for(const event of ["loadedmetadata","timeupdate","seeked","play"])video.addEventListener(event,tick);
+video.addEventListener("error",()=>document.getElementById("now").textContent="未能播放。请下载完整目录，并使用支持 H.264 的播放器打开 demo.mp4。");
+tick();
+</script>
+</body></html>

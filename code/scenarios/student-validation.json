@@ -1,0 +1,31 @@
+{
+  "name": "学生管理 · 表单校验、取消和空结果",
+  "steps": [
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"ModeLabel"},"text":"演示模式","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"NewStudent"},"timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"SaveStudent","window_name":"新增学生"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"EditorError","window_name":"新增学生"},"text":"请填写 1–16 个字符的姓名，以字母或汉字开头。","timeout":5},
+    {"op":"set_text","target":{"control_type":"Edit","automation_id":"StudentName","window_name":"新增学生"},"text":"顾星澜","timeout":5},
+    {"op":"set_text","target":{"control_type":"Edit","automation_id":"StudentId","window_name":"新增学生"},"text":"S1001","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"SaveStudent","window_name":"新增学生"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"EditorError","window_name":"新增学生"},"text":"学号 S1001 已存在，请换一个学号。","timeout":5},
+    {"op":"set_text","target":{"control_type":"Edit","automation_id":"StudentId","window_name":"新增学生"},"text":"S1013","timeout":5},
+    {"op":"set_text","target":{"control_type":"Edit","automation_id":"MathScore","window_name":"新增学生"},"text":"101","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"SaveStudent","window_name":"新增学生"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"EditorError","window_name":"新增学生"},"text":"数学成绩需为 0–100 的整数，或留空。","timeout":5},
+    {"op":"set_text","target":{"control_type":"Edit","automation_id":"MathScore","window_name":"新增学生"},"text":"-1","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"SaveStudent","window_name":"新增学生"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"EditorError","window_name":"新增学生"},"text":"数学成绩需为 0–100 的整数，或留空。","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"CancelEdit","window_name":"新增学生"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"ResultCount"},"text":"12","timeout":5},
+    {"op":"set_text","target":{"control_type":"Edit","automation_id":"SearchBox"},"text":"没有这名学生","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"ResultCount"},"text":"0","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"RosterMean"},"text":"—","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"PassRate"},"text":"—","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"EmptyTitle"},"text":"没有匹配的学生","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"ClearSearch"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"ResultCount"},"text":"12","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"NavHistory"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"HistoryCount"},"text":"共 0 条记录","timeout":5}
+  ]
+}

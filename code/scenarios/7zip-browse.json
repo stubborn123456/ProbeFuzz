@@ -1,0 +1,19 @@
+{
+  "name": "7-Zip · 浏览压缩包与切换选择",
+  "steps": [
+    {"op": "wait", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "成绩表.csv"}, "timeout": 5},
+    {"op": "select", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "课程 Readme.txt"}, "timeout": 5},
+    {"op": "assert_selected", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "课程 Readme.txt"}, "text": "已选中", "timeout": 5},
+    {"op": "select", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "资料"}, "timeout": 5},
+    {"op": "assert_selected", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "资料"}, "text": "已选中", "timeout": 5},
+    {"op": "assert_selected", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "课程 Readme.txt"}, "text": "未选中", "timeout": 5},
+    {"op": "invoke", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "资料"}, "timeout": 5},
+    {"op": "wait", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "pattern.bin"}, "timeout": 5},
+    {"op": "wait", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "课程报告.pdf"}, "timeout": 5},
+    {"op": "select", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "empty.txt"}, "timeout": 5},
+    {"op": "assert_selected", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "empty.txt"}, "text": "已选中", "timeout": 5},
+    {"op": "select", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "实验记录.txt"}, "timeout": 5},
+    {"op": "assert_selected", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "实验记录.txt"}, "text": "已选中", "timeout": 5},
+    {"op": "assert_selected", "target": {"control_type": "ListItem", "parent_id": "1001", "name": "empty.txt"}, "text": "未选中", "timeout": 5}
+  ]
+}

@@ -1,0 +1,487 @@
+ProbeFuzz 实施规格
+项目名：ProbeFuzz：Windows 控制台程序动态鲁棒性测试平台
+1. 范围与边界
+被测对象限定为用户有权测试的 Windows 控制台程序：
+- .exe
+- .py，由当前 Python 解释器启动
+- .bat / .cmd
+用户输入的是“待测软件所在目录”，平台扫描后让用户选择其中一个可执行入口。
+输入模式支持：
+- stdin：把测试文本写入标准输入。
+- argv：把测试文本作为一个命令行参数传入。
+第一版只处理 UTF-8 文本输入，不做二进制文件变异、GUI 自动化、覆盖率插桩或内存调试。
+平台将异常分为：
+- crash：Windows 异常退出码。
+- unhandled_exception：stderr 中出现 Python、Java、C++ 等未处理异常特征。
+- timeout：程序超过限制时间未退出。
+- program_error：普通非零退出，不自动算作 Bug。
+- normal：正常退出。
+2. 最终目录
+probe-fuzz/
+├─ README.md
+├─ LICENSE
+├─ .gitignore
+├─ code/
+│  ├─ main.py
+│  ├─ app/
+│  │  ├─ __init__.py
+│  │  ├─ models.py
+│  │  ├─ discovery.py
+│  │  ├─ campaign.py
+│  │  ├─ mutation.py
+│  │  ├─ executor.py
+│  │  ├─ classifier.py
+│  │  ├─ corpus.py
+│  │  ├─ minimizer.py
+│  │  ├─ storage.py
+│  │  ├─ reporter.py
+│  │  ├─ replay.py
+│  │  └─ ui.py
+│  ├─ tests/
+│  │  ├─ test_discovery.py
+│  │  ├─ test_mutation.py
+│  │  ├─ test_classifier.py
+│  │  ├─ test_minimizer.py
+│  │  └─ test_campaign.py
+│  ├─ scripts/
+│  │  └─ check_project.py
+│  ├─ requirements.txt
+│  └─ data/
+│     └─ runs/                 # .gitignore
+├─ demo_target/
+│  ├─ parser_demo.py
+│  ├─ README.md
+│  └─ seeds/
+│     └─ normal.txt
+├─ video/
+│  ├─ demo.mp4
+│  └─ README.md
+├─ prompt/
+│  ├─ 00_master_prompt.md
+│  ├─ 01_scaffold.md
+│  ├─ 02_executor.md
+│  ├─ 03_fuzzer.md
+│  ├─ 04_reporting.md
+│  └─ 05_debugging.md
+└─ docs/
+   ├─ architecture.md
+   ├─ testing.md
+   └─ limitations.md
+3. 核心数据结构
+另一模型必须创建以下 dataclass，全部可序列化为 JSON。
+TargetSpec
+- target_dir: Path
+- entry_path: Path
+- entry_kind: "exe" | "python" | "batch"
+- input_mode: "stdin" | "argv"
+- fixed_args: list[str]
+
+CampaignConfig
+- max_cases: int
+- timeout_seconds: float
+- max_input_bytes: int
+- random_seed: int
+- confirm_runs: int
+- minimize_budget: int
+- keep_normal_artifacts: bool
+
+ExecutionResult
+- case_id: int
+- input_text: str
+- command: list[str]
+- started_at: str
+- duration_ms: int
+- return_code: int | None
+- stdout: str
+- stderr: str
+- timed_out: bool
+- terminated_process_tree: bool
+
+Finding
+- finding_id: str
+- kind: "crash" | "unhandled_exception" | "timeout"
+- fingerprint: str
+- title: str
+- original_input: str
+- minimized_input: str | None
+- occurrence_count: int
+- confirmation_count: int
+- first_case_id: int
+- first_result: ExecutionResult
+- reproduction_result: ExecutionResult | None
+4. 单次测试运行流程
+每次执行测试用例必须严格按以下顺序：
+1. 从语料库选择一个种子输入。
+2. 选择一个变异算子，生成新输入。
+3. 检查 UTF-8 编码后不超过 max_input_bytes，超出则截断或丢弃。
+4. 构造启动命令，禁止 shell=True。
+5. 工作目录固定为目标程序所在目录。
+6. 用 subprocess.Popen 启动子进程。
+7. 若模式为 stdin，写入输入并关闭标准输入。
+8. 并发持续读取 stdout 和 stderr，最多各保留 64 KiB，避免输出过大导致内存失控。
+9. 等待到超时。
+10. 超时则通过 taskkill /PID <pid> /T /F 终止该进程及其子进程树。
+11. 保存 ExecutionResult。
+12. 使用分类器判定运行结果。
+13. 若正常但行为指纹新颖，加入语料库。
+14. 若发现疑似 Bug，进行重复验证。
+15. 稳定复现后，执行输入最小化。
+16. 保存 Bug 工件、更新报告和 GUI。
+5. 目标发现规则
+discovery.py 要实现：
+- 递归扫描用户选择目录。
+- 忽略 .git、.venv、node_modules、__pycache__、data/runs。
+- 发现后缀为 .exe、.py、.bat、.cmd 的文件。
+- 若没有候选项，显示可读错误。
+- 若有多个候选项，UI 必须让用户选择。
+- 对 .py：实际命令为 [sys.executable, script_path]。
+- 对 .bat 和 .cmd：使用 cmd.exe /d /s /c 启动，但固定脚本路径，不允许用户拼接任意 shell 命令。
+- 对 .exe：直接使用其绝对路径执行。
+平台只能运行位于所选目录内部的入口文件。解析路径后必须确认它仍在目标目录中，防止通过符号链接或相对路径跳出测试目录。
+6. 输入生成和变异
+初始默认种子：
+空字符串
+0
+1
+-1
+true
+false
+a
+test
+中文测试
+!@#$%^&*()
+parse --limit 0
+parse --limit 1
+parse --limit 10
+mutation.py 实现以下算子，每次只选一个：
+1. insert_char：在随机位置插入一个字符。
+2. delete_range：删除随机连续片段。
+3. replace_char：替换一个字符。
+4. duplicate_range：复制一段文本并插入其他位置。
+5. repeat_input：把整个输入重复 2 到 4 次。
+6. integer_boundary：把识别出的整数替换为边界值。
+7. append_token：追加常见参数词，例如 --limit、--count、--mode。
+8. unicode_mutation：插入中文、Emoji、全角符号或换行。
+9. whitespace_mutation：替换空格为多个空格、Tab 或换行。
+整数边界池必须包含：
+-2147483648
+-1
+0
+1
+2147483647
+2147483648
+4294967295
+4294967296
+999999999999999999
+每个测试用例记录：
+{
+  "case_id": 17,
+  "parent_case_id": 4,
+  "seed_input": "parse --limit 10",
+  "mutation": "integer_boundary",
+  "input": "parse --limit 2147483648"
+}
+7. 轻量级“行为引导”语料库
+不做覆盖率插桩，但不要纯随机。
+为每次正常执行生成行为指纹：
+返回码 +
+stderr 是否为空 +
+stdout 长度区间 +
+stderr 长度区间 +
+耗时区间
+例如：
+exit=0|stderr=0|stdout=1-128|time=0-100ms
+若行为指纹第一次出现，则：
+- 标记为“新行为”；
+- 将该输入加入语料库；
+- 后续从该输入继续变异。
+语料库最大 100 条。超过后，优先保留：
+- 输入更短的；
+- 产生新行为的；
+- 执行时间更短的；
+- 距离初始种子更近的。
+这能体现“轻量行为反馈”，又不会引入覆盖率收集、插桩和复杂依赖。
+8. 异常分类规则
+classifier.py 需要把 Windows 退出码转换为无符号 32 位十六进制数后判断。
+判定为 crash 的典型退出码：
+0xC0000005  Access Violation
+0xC000001D  Illegal Instruction
+0xC0000094  Integer Divide by Zero
+0xC00000FD  Stack Overflow
+0xC0000409  Stack Buffer Overrun / Fast Fail
+判定为 unhandled_exception 的 stderr 模式：
+Traceback (most recent call last)
+Unhandled exception
+Unhandled Exception
+terminate called after throwing
+std::exception
+AssertionError
+RuntimeError
+ValueError
+OverflowError
+panic:
+规则：
+- timeout 优先级最高。
+- Windows 崩溃码优先级第二。
+- 未处理异常文本优先级第三。
+- 返回码为 0 是 normal。
+- 其他非零返回码是 program_error。
+普通的 program_error 要写进测试日志，但不能出现在正式 Bug 列表中。
+9. Bug 指纹与去重
+崩溃指纹算法：
+kind +
+normalized_exit_code +
+exception_type +
+first_meaningful_stderr_line
+stderr 规范化规则：
+- 删除文件绝对路径。
+- 删除行号中的纯数字。
+- 删除时间戳。
+- 删除重复空白。
+- 只保留前 20 行。
+- 对 Python traceback，优先提取最后一行异常类型和消息。
+- 对 Windows Crash，优先使用退出码。
+同一指纹只创建一条 Finding，后续发生时只增加 occurrence_count。
+10. 稳定性验证
+第一次发现异常时，不直接报告正式 Bug。
+执行：
+首次触发：1 次
+重复验证：额外执行 2 次
+结果：
+- 至少 2 次得到相同 kind + fingerprint：稳定 Bug。
+- 只出现 1 次：标为 flaky，放入“疑似问题”区域。
+- 后续再次遇到同一 flaky 指纹，可重新累计验证次数。
+正式报告必须区分：
+Confirmed findings: 稳定复现
+Flaky findings: 偶发、尚未确认
+Program errors: 普通错误退出，不作为漏洞
+11. 输入最小化
+minimizer.py 实现文本 delta debugging。
+输入：稳定复现的原始输入、目标 fingerprint、最大验证预算，例如 30 次。
+步骤：
+1. 从原始输入开始。
+2. 先按 2 块分割，逐块尝试删除。
+3. 删除后若仍触发相同指纹，则接受更短输入。
+4. 若两块都不能删除，增加分块数量。
+5. 到字符级后，逐字符尝试删除。
+6. 对数字 token，优先尝试缩短，例如：
+   - 2147483648 → 214748364；
+   - 若不复现则回退。
+7. 达到预算、无可继续缩短内容或输入为空时停止。
+“仍然复现”的条件必须是：
+不是仅非零退出；
+而是 kind 相同且 fingerprint 相同。
+每次最小化尝试都记录在 minimization.json，便于报告展示。
+12. 单次运行结果目录
+code/data/runs/run-20261016-001/
+├─ campaign.json
+├─ cases.jsonl
+├─ corpus.json
+├─ findings.json
+├─ summary.html
+├─ summary.json
+└─ findings/
+   └─ finding-001/
+      ├─ original_input.txt
+      ├─ minimized_input.txt
+      ├─ reproduce_command.txt
+      ├─ first_stdout.txt
+      ├─ first_stderr.txt
+      ├─ confirmed_stdout.txt
+      ├─ confirmed_stderr.txt
+      ├─ metadata.json
+      ├─ minimization.json
+      └─ report.html
+cases.jsonl 每行一个测试用例，不能因为程序崩溃而丢失此前数据。
+13. GUI 功能
+Tkinter 窗口包括：
+- 目标目录选择按钮。
+- 候选入口下拉框。
+- 输入模式单选按钮。
+- 固定参数输入框。
+- 最大用例数。
+- 单次超时秒数。
+- 随机种子。
+- 开始、停止、打开运行目录按钮。
+- 实时日志文本框。
+- 进度条。
+- Bug 表格。
+Bug 表格列：
+ID | 类型 | 指纹摘要 | 最小输入 | 首次发现序号 | 复现次数 | 打开报告
+状态机必须是：
+idle -> preparing -> running -> confirming -> minimizing -> finished
+                            -> stopping -> stopped
+                            -> failed
+“开始”只在 idle / finished / stopped / failed 可用。
+“停止”只在 running / confirming / minimizing 可用。停止后只终止当前测试子进程，不删除已有运行结果。
+14. 重放功能
+从单个 Finding 的 metadata.json 读取：
+- 目标入口；
+- 输入模式；
+- 固定参数；
+- 最小化输入；
+- 超时设置。
+按同样方式运行一次，生成：
+replay_result.json
+replay_stdout.txt
+replay_stderr.txt
+UI 显示：
+Reproduced：相同指纹再次出现
+Not reproduced：正常退出或不同异常
+Replay failed：启动失败、目标缺失或配置错误
+15. 演示目标程序
+创建 demo_target/parser_demo.py，其功能是读取一行标准输入：
+parse --limit <integer>
+正常输入：
+parse --limit 0
+parse --limit 1
+parse --limit 10
+故意引入的演示缺陷：
+当 limit 大于 2147483647 时，程序抛出未处理 OverflowError。
+注意 README 中必须写清楚：
+该错误为课程演示故意设计，不宣称为真实第三方软件漏洞。
+
+这样模糊测试器会从 parse --limit 10，通过整数边界变异，产生：
+parse --limit 2147483648
+随后捕获异常、验证、最小化并生成报告。
+16. 单元测试要求
+必须实现：
+- test_discovery.py
+  - 扫描正确识别 .exe、.py、.bat。
+  - 忽略 .git 和 .venv。
+  - 拒绝目录外入口。
+- test_mutation.py
+  - 每个变异算子不会产生超过上限的输入。
+  - 整数边界变异确实能生成 2147483648。
+  - 固定随机种子时结果可重复。
+- test_classifier.py
+  - 0xC0000005 判为 crash。
+  - Python traceback 判为 unhandled_exception。
+  - 超时判为 timeout。
+  - 普通 exit(1) 判为 program_error。
+- test_minimizer.py
+  - 使用模拟执行器。
+  - 确认最小化器只接受同一 fingerprint。
+  - 确认达到预算后正常停止。
+- test_campaign.py
+  - 用 demo target 运行一个小型 campaign。
+  - 最终至少发现一个稳定 unhandled_exception。
+17. 交给另一模型的分阶段提示词
+按顺序发送，不要一次性要求它实现全部。
+提示词 1：项目骨架
+实现 ProbeFuzz 的第一阶段。
+
+只完成 Python 项目骨架、Tkinter 主窗口、目录选择、候选入口扫描、CampaignConfig 数据结构和 JSON 配置保存。
+
+禁止实现模糊测试、子进程运行、报告或最小化。
+
+要求：
+- 目录结构严格按给定规格创建。
+- 使用 pathlib。
+- 入口扫描支持 .exe、.py、.bat、.cmd。
+- 忽略 .git、.venv、node_modules、__pycache__。
+- UI 可选择目录和入口文件。
+- 添加 discovery 单元测试。
+- 运行 pytest 并报告结果。
+提示词 2：执行器
+在现有 ProbeFuzz 项目上实现 executor.py。
+
+要求：
+- 使用 subprocess.Popen，禁止 shell=True。
+- 支持 stdin 和 argv 两种输入模式。
+- .py 使用 sys.executable 启动。
+- stdout 和 stderr 限制保存前 64 KiB。
+- 支持 timeout。
+- timeout 后终止整个进程树。
+- 返回完整 ExecutionResult。
+- 不实现变异器和 GUI 后台线程。
+- 添加 executor 的测试目标和单元测试。
+- 不修改已完成的目录扫描逻辑。
+提示词 3：分类器与持久化
+实现 classifier.py 与 storage.py。
+
+要求：
+- 严格按既定 crash、timeout、unhandled_exception、program_error、normal 规则分类。
+- 对 Windows 退出码使用无符号 32 位十六进制。
+- 实现指纹规范化和同指纹去重。
+- 运行结果写入 JSON Lines。
+- 每次运行写入独立 data/runs/<run_id>。
+- 添加分类器单元测试。
+提示词 4：变异器与语料库
+实现 mutation.py 与 corpus.py。
+
+要求：
+- 实现九种指定文本变异算子。
+- 输入必须是 UTF-8，不能超过 max_input_bytes。
+- 固定随机种子时输出可重复。
+- 使用轻量行为指纹决定是否将正常输入加入语料库。
+- 语料库最多 100 条，按既定规则淘汰。
+- 添加完整单元测试。
+- 暂时不实现 GUI 开始按钮和 campaign 主循环。
+提示词 5：测试主循环
+实现 campaign.py。
+
+要求：
+- 使用后台线程运行，不能阻塞 Tkinter。
+- 依次执行“选种子、变异、执行、分类、入库、保存”。
+- 支持停止标志。
+- 首次异常后做两次额外确认。
+- 稳定结果生成 Finding；不稳定结果记录为 flaky。
+- 不在此阶段实现最小化和 HTML。
+- 为 demo target 编写最小集成测试。
+提示词 6：最小化与重放
+实现 minimizer.py 和 replay.py。
+
+要求：
+- 使用文本 delta debugging。
+- 只接受可复现同一 kind 和 fingerprint 的候选输入。
+- 最小化预算默认 30 次。
+- 保存 minimization.json。
+- 从 metadata.json 重放 Finding。
+- 添加模拟执行器单元测试和 demo target 集成测试。
+提示词 7：报告与 GUI 完善
+实现 reporter.py 和 GUI 的完整任务状态展示。
+
+要求：
+- 不引入 Web 框架或数据库。
+- 生成 summary.html、summary.json 和每个 Finding 的 report.html。
+- HTML 必须转义 stdout/stderr，防止内容破坏报告页面。
+- GUI 显示进度、实时日志、Bug 表格和打开报告按钮。
+- 完成状态机和停止逻辑。
+- 不删除已有 JSON 工件。
+提示词 8：文档与交付
+完成交付材料。
+
+要求：
+- 写 README：目标、范围、环境、安装、使用、输入、输出、报告、重放、限制和合法使用说明。
+- 写 docs/architecture.md，包含纯文本架构图和运行流程。
+- 写 scripts/check_project.py，检查关键文件、依赖、demo target 和最小 campaign。
+- 创建 demo_target/parser_demo.py。
+- 添加 .gitignore，忽略 .venv、__pycache__、data/runs、临时日志。
+- 运行 pytest、check_project.py 和一次 demo campaign。
+- 不伪造运行结果。
+18. GitHub 与录像验收
+GitHub 提交前检查：
+README.md 存在
+code/ 存在
+video/ 存在
+prompt/ 存在
+demo_target/ 存在
+pytest 全绿
+check_project.py 成功
+README 中有真实运行命令
+不提交 .venv 和 data/runs
+录像必须展示：
+1. 打开仓库和目录结构。
+2. 启动 ProbeFuzz。
+3. 选择 demo_target 所在目录。
+4. 选择 parser_demo.py。
+5. 设置 stdin、固定随机种子和测试次数。
+6. 点击开始。
+7. 展示自动生成测试输入。
+8. 展示发现 OverflowError。
+9. 展示稳定性验证结果。
+10. 打开 HTML 报告。
+11. 展示最小化输入。
+12. 点击重放并展示成功复现。
+按这套规格交给另一模型，它不需要猜测架构、功能边界、Bug 判定规则或验收标准；每个阶段完成后再进入下一阶段。

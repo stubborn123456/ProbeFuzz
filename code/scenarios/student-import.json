@@ -1,0 +1,33 @@
+{
+  "name": "学生管理 · CSV 校验、整批导入和回退",
+  "steps": [
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"ModeLabel"},"text":"演示模式","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"OpenTransfer"},"timeout":5},
+    {"op":"set_text","target":{"control_type":"Edit","automation_id":"ImportText","window_name":"数据工具"},"text":"S1001,方舟,软件一班,82,91,85","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"CheckImport","window_name":"数据工具"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"ImportStatus","window_name":"数据工具"},"text":"第 1 行 · 学号 S1001 已存在，请换一个学号。","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"FillExample","window_name":"数据工具"},"timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"CheckImport","window_name":"数据工具"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"ImportStatus","window_name":"数据工具"},"text":"校验通过，待导入 2 名学生。","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"ImportCsv","window_name":"数据工具"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"ResultCount"},"text":"14","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"DetailName"},"text":"许景然","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"RosterMean"},"text":"79.1","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"PassRate"},"text":"72.7%","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"Undo"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"ResultCount"},"text":"12","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"Redo"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"ResultCount"},"text":"14","timeout":5},
+    {"op":"set_text","target":{"control_type":"Edit","automation_id":"SearchBox"},"text":"T2002","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"DetailName"},"text":"宋安然","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"DetailStatus"},"text":"待录入","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"RosterMean"},"text":"—","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"ClearSearch"},"timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"OpenTransfer"},"timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"FillExample","window_name":"数据工具"},"timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"CheckImport","window_name":"数据工具"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"ImportStatus","window_name":"数据工具"},"text":"第 2 行 · 学号 T2001 已存在，请换一个学号。","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"CloseTransfer","window_name":"数据工具"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"ResultCount"},"text":"14","timeout":5}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "SumatraPDF · 双页阅读与缩放",
+  "steps": [
+    {"op": "wait", "target": {"control_type": "Text", "parent_id": "1010", "name": "/ 2"}, "timeout": 8},
+    {"op": "assert_value", "target": {"control_type": "Edit", "parent_id": "1010", "name": "/ 2"}, "text": "1", "timeout": 5},
+    {"op": "invoke", "target": {"control_type": "Button", "parent_id": "1010", "name": "下一页 (N)"}, "timeout": 5},
+    {"op": "assert_value", "target": {"control_type": "Edit", "parent_id": "1010", "name": "/ 2"}, "text": "2", "timeout": 5},
+    {"op": "invoke", "target": {"control_type": "Button", "parent_id": "1010", "name": "上一页 (P)"}, "timeout": 5},
+    {"op": "assert_value", "target": {"control_type": "Edit", "parent_id": "1010", "name": "/ 2"}, "text": "1", "timeout": 5},
+    {"op": "invoke", "target": {"control_type": "Button", "parent_id": "1010", "name": "放大 (Ctrl + +)"}, "timeout": 5},
+    {"op": "assert_text", "target": {"control_type": "Pane", "class_name": "SumatraWgDefaultWinClass"}, "text": "缩放: 100%", "timeout": 5},
+    {"op": "assert_value", "target": {"control_type": "Edit", "parent_id": "1010", "name": "/ 2"}, "text": "1", "timeout": 5},
+    {"op": "invoke", "target": {"control_type": "Button", "parent_id": "1010", "name": "缩小 (Ctrl + Subtract)"}, "timeout": 5},
+    {"op": "assert_text", "target": {"control_type": "Pane", "class_name": "SumatraWgDefaultWinClass"}, "text": "缩放: 80%", "timeout": 5},
+    {"op": "assert_value", "target": {"control_type": "Edit", "parent_id": "1010", "name": "/ 2"}, "text": "1", "timeout": 5}
+  ]
+}

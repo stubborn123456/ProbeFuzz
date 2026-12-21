@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两款 Windows 桌面应用的通用性验证 · ProbeFuzz</title><style>
+:root{--ink:#162e4b;--dim:#465f79;--blue:#255abb;--line:#dbe5ef;--paper:#fff;--bg:#edf2f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.72 "Microsoft YaHei UI","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;width:95vw;margin:32px auto}
+.sheet{background:white;padding:42px 54px 30px;margin:0 0 26px;border:1px solid var(--line);border-radius:14px}
+header,footer,.legend{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 15px}
+header{border-bottom:2px solid var(--ink);padding-bottom:14px;font-size:14px;letter-spacing:.04em;color:var(--dim)}
+header b{color:var(--ink);font-size:19px;letter-spacing:.01em}header em{font-size:14px;margin-left:1em;font-style:normal}
+h1{font-size:clamp(26px,3.1vw,36px);line-height:1.38;margin:24px 0 12px;letter-spacing:.01em}
+h2{font-size:22px;line-height:1.5;margin:26px 0 12px}h2 span{color:var(--blue);font-size:.79em;margin-right:.65em}
+h3{font-size:17px;line-height:1.45;margin:0 0 6px}p{margin:6px 0 10px}strong{color:#123b65}
+.lead{color:var(--dim);font-size:17px}.panels,.totals,.steps{display:grid;gap:14px;margin-top:16px}
+.totals{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 20px}
+.ok{--c:#08725d;--bg:#eff9f5}.warn{--c:#92510c;--bg:#fff7e8}.bad{--c:#8a3b84;--bg:#faf2fb}.crash{--c:#b3293c;--bg:#fff0f2}.quiet{--c:#566a82;--bg:#f0f4f8}
+article{border-radius:9px;padding:12px 19px;background:var(--bg);display:flex;align-items:center;gap:13px}
+article b{font-size:32px;line-height:1.45;color:var(--c)}article span{color:var(--ink);font-weight:600}
+.scroller{border:1px solid var(--line);border-radius:9px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.55;text-align:left;white-space:nowrap}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;background:#eff4f9;color:var(--dim)}td:first-child{color:var(--dim)}
+td[class]{color:var(--c);font-weight:700}
+td:last-child{min-width:200px;white-space:normal}
+tbody tr:nth-child(4),tbody tr:nth-child(5){background:#f7faff}
+tbody tr:last-child td{border-bottom:0}.note,footer{font-size:13px;color:var(--dim)}
+.note{margin:10px 0 0}.callout{background:#f2f6fb;border-left:4px solid var(--blue);padding:14px 19px;border-radius:0 8px 8px 0}
+.panels{grid-template-columns:1fr 1fr}.steps{grid-template-columns:repeat(3,1fr)}
+.panel{padding:17px 20px;border:1px solid var(--line);border-radius:9px;font-size:15px}
+.panel p{margin:5px 0}.panel h3{color:#224c81}
+code{font: .96em/1.5 Consolas,monospace;color:#163f6e;overflow-wrap:anywhere}
+.bar{border-radius:6px;overflow:hidden;display:flex;margin:16px 0 10px}.bar span{background:var(--c);height:14px;border-right:1px solid white}
+.legend{font-size:14px}.legend span{color:var(--c)}.legend b{font-size:1.28em}
+ol{margin:8px 0 12px;padding-left:1.6em}li{margin:6px 0;padding-left:5px}li::marker{font-weight:bold;color:var(--blue)}
+footer{border-top:1px solid var(--line);margin-top:23px;padding-top:13px}
+@media screen and (max-width:900px){.sheet{padding:24px}.totals{grid-template-columns:1fr 1fr}.steps,.panels{grid-template-columns:1fr}}
+@media screen and (max-width:500px){.sheet{padding:17px}.totals article{padding:9px;gap:6px;font-size:13px}.totals b{font-size:24px}header em{display:block;margin:0}header{font-size:12px}}
+@page{size:A4 portrait;margin:13mm}
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;font-size:10.5pt;line-height:1.7}
+main{margin:0;width:auto}.sheet{padding:0;border:0;margin:0}.sheet+.sheet{break-before:page}
+header{font-size:9pt;padding-bottom:8pt}header em{font-size:9pt}header b{font-size:12pt}
+h1{font-size:20pt;margin:16pt 0 10pt}.lead{font-size:11pt}h2{font-size:13.5pt;margin:18pt 0 9pt}h3{font-size:10pt}
+.totals,.panels,.steps{gap:7pt;margin-top:8pt}.totals{margin-bottom:9pt}
+article{padding:8pt;gap:6pt;font-size:10pt}article b{font-size:18pt}
+.panel{padding:10pt;font-size:9.6pt}.panel p{margin:3pt 0}
+table,th,td{font-size:8.45pt;white-space:normal}th,td{padding:7.5pt 3pt}
+th:nth-child(1){width:5%}th:nth-child(2){width:18%}th:nth-child(3){width:16%}
+th:nth-child(4){width:12%}th:nth-child(5),th:nth-child(6){width:7%}
+td:last-child{min-width:0}.scroller{overflow:visible}tr,.panel,.callout,.bar{break-inside:avoid}
+.legend,.note,footer{font-size:8.8pt}.callout{padding:9pt 11pt}footer{margin-top:18pt;padding-top:9pt}
+}
+</style></head>
+<body><main><section class="sheet">
+<header><div><b>ProbeFuzz</b><em>软件安全课程 · 第八轮</em></div><span>实验结果　 /　 2026 年 12 月 20 日</span></header>
+<h1>两款 Windows 桌面应用的通用性验证</h1>
+<p class="lead">本轮用同一套平台测试 Win32 成绩统计器 Gradebook 和 WPF 学生管理程序 StudentManager，验证平台能否区分用例失败和程序崩溃。<strong>八次分类均符合预期，捕获并复现了一个已知教学缺陷。</strong></p>
+<div class="totals"><article class="ok"><b>3</b><span>用例通过</span></article><article class="bad"><b>2</b><span>断言失败</span></article><article class="warn"><b>2</b><span>流程未完成</span></article><article class="crash"><b>1</b><span>目标崩溃</span></article></div>
+<h2><span>01</span>八次正式测试</h2>
+<div class="scroller"><table aria-label="八次正式运行的步骤、断言和实际结果"><thead><tr>
+<th>序号</th><th>程序</th><th>用例</th><th>结论</th><th>步骤</th><th>断言</th><th>关键读数或观察位置</th>
+</tr></thead><tbody><tr><td>01</td><td>Gradebook</td><td>录入与筛选</td><td class="ok">用例通过</td><td>14/14</td><td>4/4</td><td>两条记录均分 65.0，筛选后 82.0</td></tr>
+<tr><td>02</td><td>Gradebook</td><td>错误预期</td><td class="bad">断言失败</td><td>3/14</td><td>0/4</td><td>第 4 步预期 90.0，实际 82.0</td></tr>
+<tr><td>03</td><td>Gradebook</td><td>缺失控件</td><td class="warn">流程未完成</td><td>3/14</td><td>0/4</td><td>第 4 步未定位到统计文字</td></tr>
+<tr><td>04</td><td>Gradebook</td><td>空列表求均分</td><td class="crash">目标崩溃</td><td>10/22</td><td>3/8</td><td>第 10 步点击，第 11 步观察到退出</td></tr>
+<tr><td>05</td><td>Gradebook 修复版</td><td>同一输入，继续录入</td><td class="ok">用例通过</td><td>22/22</td><td>8/8</td><td>空表显示提示，恢复后均分 65.0</td></tr>
+<tr><td>06</td><td>StudentManager</td><td>新增学生与核对班级</td><td class="ok">用例通过</td><td>10/10</td><td>4/4</td><td>人数由 12 增至 13，班级符合预期</td></tr>
+<tr><td>07</td><td>StudentManager</td><td>错误预期</td><td class="bad">断言失败</td><td>7/10</td><td>1/4</td><td>第 8 步预期 99 人，实际 13 人</td></tr>
+<tr><td>08</td><td>StudentManager</td><td>缺失控件</td><td class="warn">流程未完成</td><td>7/10</td><td>1/4</td><td>第 8 步未定位到人数控件</td></tr>
+</tbody></table></div>
+<p class="note">步骤为完成数 / 计划数，断言为通过数 / 计划数。第 02、03、07、08 次各改动一处用例条件，四次均未误报崩溃。两次控件检查和一次独立重放另计。</p>
+<h2><span>02</span>为什么只计一个缺陷</h2>
+<div class="steps">
+<div class="panel"><h3>筛选后列表为空</h3><p>录入 48 分，筛选及格成绩后列表为空。点击求均分，程序将总分除以零，触发 <code>ZeroDivisionError</code>。</p></div>
+<div class="panel"><h3>独立重放确认</h3><p>另起进程重放前 11 步，退出码同为 1，异常类型与指纹一致。两次退出指向同一个原因。</p></div>
+<div class="panel"><h3>相同输入验证修复</h3><p>修复版检查空列表并显示 <code>No grades to average</code>。继续录入 82 分并恢复筛选，最终均分为 65.0。</p></div>
+</div>
+<footer><span>实测来源　ProbeFuzz 正式运行、控件读数和独立重放记录</span><span>ProbeFuzz　 /　 1　/　2</span></footer>
+</section>
+<section class="sheet">
+<header><div><b>ProbeFuzz</b><em>软件安全课程 · 第八轮</em></div><span>复现与判读　 /　 2026 年 12 月 20 日</span></header>
+<h1>怎样验证平台能跨应用工作</h1>
+<p class="lead">平台接收软件目录，扫描候选入口，再启动用户选定的程序。两款应用共用 Windows UI Automation 驱动、用例执行器和报告模块。控件定位和预期值分别写在各自的用例里。</p>
+<h2><span>03</span>同一流程，两种界面框架</h2>
+<div class="panels">
+<div class="panel"><h3>Gradebook　 /　 Python · Win32</h3>
+<p>首页快照读取 17 个控件。平台填写分数，点击添加，选择列表记录，展开筛选框并核对统计文字。缺陷版和修复版分别使用独立入口。</p></div>
+<div class="panel"><h3>StudentManager　 /　 C# · WPF</h3>
+<p>首页快照读取 148 个控件。平台检查演示模式，打开新增窗口，填写姓名，选择班级并保存，再核对人数和详情。测试仅使用虚构名册。</p></div>
+</div>
+<h2><span>04</span>40 项计划断言的结果</h2>
+<div class="bar" aria-hidden="true"><span class="ok" style="width:52.5%"></span><span class="bad" style="width:5.0%"></span><span class="warn" style="width:5.0%"></span><span class="crash" style="width:2.5%"></span><span class="quiet" style="width:35.0%"></span></div><div class="legend"><span class="ok"><b>21</b> 读数符合预期</span><span class="bad"><b>2</b> 读数不同</span><span class="warn"><b>2</b> 控件未找到</span><span class="crash"><b>1</b> 进程退出</span><span class="quiet"><b>14</b> 尚未执行</span></div>
+<p>八次运行共完成 76 步，含 52 次控件操作、3 次等待和 21 次通过的文本检查。断言要求文本精确一致。用例中途停止后，余下步骤保留在计划内并注明未执行。</p>
+<div class="callout"><strong>以学生管理程序第 8 步为例。</strong> 新增学生后，界面显示 13 人。若断言要求 99 人，报告会列出预期值和实际值。若用例指向不存在的控件，平台就无法读到人数，将该步记为未完成。两种情况下程序都没有崩溃。</div>
+<h2><span>05</span>复现实验</h2>
+<ol>
+<li>在 Windows 交互桌面打开 ProbeFuzz，选择待测目录和程序入口。先检查控件，再运行正常用例。StudentManager 使用 <code>--demo</code> 启动。</li>
+<li>在“载入示例 → 失败分类演示”分别选择错误预期和缺失控件。核对报告中的最后步骤、控件读数与问题数。</li>
+<li>分别选择 Gradebook 的两个版本，都运行 22 步的“空列表平均分和恢复操作”用例。对原版的唯一问题独立重放，核对指纹，再查看修复版后续结果。</li>
+</ol>
+<p class="note"><b>验证边界</b>　Windows 11，Python 3.12.7，pywinauto 0.6.9。测试脚本填写文件选择并代答确认提示。目标程序、控件、进程退出与报告均实际执行。共记录 11 个独立目标进程，窗口采样均在副屏。另在含中文和空格的新路径复测。初始控件数随窗口状态变化。结论限于本机两款应用和实际运行过的路径。</p>
+<footer><span>课程版报告　根据实测记录整理，已省去本机路径、进程号与学生姓名</span><span>ProbeFuzz　 /　 2　/　2</span></footer>
+</section></main></body></html>

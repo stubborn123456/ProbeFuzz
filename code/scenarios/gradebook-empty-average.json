@@ -1,0 +1,15 @@
+{
+  "name": "成绩统计器：筛选为空时计算平均分",
+  "steps": [
+    {"op": "set_text", "target": {"automation_id": "101", "control_type": "Edit"}, "text": "48"},
+    {"op": "invoke", "target": {"automation_id": "102", "control_type": "Button"}},
+    {"op": "assert_text", "target": {"automation_id": "108", "control_type": "Text"}, "text": "Count: 1 | Average: 48.0"},
+    {"op": "invoke", "target": {"automation_id": "109", "control_type": "Button"}},
+    {"op": "assert_text", "target": {"automation_id": "108", "control_type": "Text"}, "text": "Average: 48.0"},
+    {"op": "expand", "target": {"automation_id": "104", "control_type": "ComboBox"}},
+    {"op": "select", "target": {"name": "Passing grades", "control_type": "ListItem"}},
+    {"op": "invoke", "target": {"automation_id": "107", "control_type": "Button"}},
+    {"op": "assert_text", "target": {"automation_id": "108", "control_type": "Text"}, "text": "No grades match"},
+    {"op": "invoke", "target": {"automation_id": "109", "control_type": "Button"}}
+  ]
+}

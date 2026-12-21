@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>SumatraPDF 双页阅读实测 · ProbeFuzz</title>
+<style>
+:root{--ink:#122c45;--soft:#4b637a;--line:#d6e2ea;--accent:#1755b3;--green:#006e55}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f2f6f8;font:16px/1.65 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.wrap,main,footer{max-width:1180px;margin:auto;padding:0 28px}
+header{background:#102e49;color:white}
+.wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;font-size:14px}
+.logo{display:inline-flex;align-items:center;gap:14px;color:#d6e6f3}
+.logo b{font:700 20px/1.2 "Segoe UI",sans-serif;color:white;letter-spacing:.2px}
+.logo svg{width:28px;height:28px}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1{font-size:clamp(27px,3vw,38px);line-height:1.32;letter-spacing:-.7px;margin-bottom:12px}
+h2{font-size:22px;letter-spacing:-.25px}
+p{color:var(--soft)}
+a{color:var(--accent);text-underline-offset:4px}
+a:focus-visible,summary:focus-visible{outline:3px solid #de921e;outline-offset:3px}
+.hero{padding:30px 0 23px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px}
+.hero p{max-width:780px}
+.result{display:inline-block;font-weight:700;border-radius:7px;background:#d8f1e8;color:var(--green);padding:8px 18px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:white;border:1px solid var(--line);border-radius:13px;padding:15px 0}
+.stats div{padding:0 26px;border-left:1px solid var(--line)}
+.stats div:first-child{border:0}
+dt,.eyebrow{color:var(--soft);font-size:14px}
+dd{font-size:29px;line-height:1.3;font-weight:700;color:var(--green)}
+small{font-size:14px;font-weight:400;color:var(--soft)}
+section{margin-top:30px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.evidence{display:grid;grid-template-columns:minmax(310px,36%) minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;gap:9px 18px;position:relative;margin:0;border:0;padding:0;min-width:0}
+.evidence input{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+label{grid-column:1;cursor:pointer;border-radius:10px;padding:15px 16px;display:grid;grid-template-columns:30px 1fr;column-gap:9px;background:#fff;border:1px solid var(--line)}
+label b{font-size:17px}
+label span{color:var(--soft);font-size:14px;grid-column:2;margin-top:3px;line-height:1.55}
+label em{font:600 14px "Segoe UI",sans-serif;color:var(--accent);padding-top:4px}
+label:hover{border-color:#95b1ce}
+input:checked+label{border-color:#2562bb;box-shadow:inset 3px 0 #2562bb;background:#e9f1fc;color:#134d9f}
+input:focus-visible+label{outline:3px solid #de921e;outline-offset:2px}
+figure{display:none;grid-column:2;grid-row:1/-1;background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+input:checked+label+figure{display:flex;flex-direction:column}
+figure a{display:grid;place-items:center;flex:1;min-height:0;padding:14px;background:#e3ebf1}
+figure img{display:block;max-width:100%;max-height:485px;height:auto;box-shadow:0 2px 9px #0d2c4826;border-radius:4px}
+figcaption{padding:13px 19px;font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+figcaption b{color:var(--ink)}
+.tip{font-size:14px;margin-top:10px}
+.table,details{background:white;border-radius:12px;border:1px solid var(--line);overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+td,th{padding:12px 18px;border-bottom:1px solid #e0e9f0;font-size:15px}
+th{background:#e8f0f5;font-size:14px;color:#3c556b}
+tbody tr:last-child td{border-bottom:0}
+.good{color:var(--green);font-weight:600}
+.check{color:#964510;font-weight:600}
+details{margin-top:14px}
+summary{padding:14px 18px;font-weight:600;color:var(--accent);cursor:pointer}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin:24px 0 30px;padding-top:22px;border-top:1px solid #bccfdc}
+.notes p{font-size:15px}
+h3{font-size:17px;margin-bottom:5px}
+footer{padding-bottom:36px;font-size:14px;display:flex;justify-content:space-between;gap:14px;color:#45617c}
+@media(max-width:820px){
+.wrap,main,footer{padding-left:16px;padding-right:16px}
+.hero,.notes{grid-template-columns:1fr;gap:13px}
+.result{justify-self:start}
+.stats{grid-template-columns:1fr 1fr;row-gap:15px}
+.stats div{padding:0 16px}.stats div:nth-child(3){border-left:0}
+dd{font-size:25px}
+.evidence{grid-template-columns:1fr;grid-template-rows:auto}
+label{padding:12px 13px}
+figure{grid-column:1;grid-row:auto}
+.wrap,.section-title,footer{flex-wrap:wrap}
+.wrap{padding-top:10px;padding-bottom:10px;gap:5px}
+.section-title{gap:4px}.logo{gap:9px}
+}
+@media print{
+body{background:white;font-size:13px}
+header{background:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.logo,.logo b{color:var(--ink)}
+.wrap,main,footer{padding:0}
+.hero{padding:15px 0;grid-template-columns:1fr auto}
+.evidence{grid-template-columns:1fr 1fr;gap:10px}
+.evidence label,.evidence input,.tip,footer a{display:none}
+.evidence figure{display:block;grid-area:auto;break-inside:avoid}
+.evidence figure:nth-of-type(3){display:none}
+figure img{max-height:180px;box-shadow:none}
+figure a{padding:6px}
+figcaption,th,td{font-size:11px;padding:6px 8px}
+.stats{grid-template-columns:repeat(4,1fr)}
+.notes{grid-template-columns:1fr 1fr}
+.stats div{padding:0 10px}dd{font-size:20px}
+.table,.notes,details{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#356cf0"/><path d="M3 14h5l3-8 5 16 3-8h6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg><b>ProbeFuzz</b>桌面兼容性实验　09A</div>
+  <span>Windows 11　/　SumatraPDF 3.6.1 x64</span>
+</div></header>
+<main>
+<div class="hero">
+  <div><h1>SumatraPDF 双页阅读实测</h1>
+  <p>平台在副屏打开课程 PDF，点击下一页、上一页、放大和缩小。两次正式运行都读到了预期页码与缩放比例，阅读器均按关闭请求正常退出。</p></div>
+  <span class="result">正式用例通过</span>
+</div>
+<dl class="stats" aria-label="两次正式运行的合计结果">
+  <div><dt>正式运行</dt><dd>2 <small>次</small></dd></div>
+  <div><dt>完成步骤</dt><dd>24 <small>/ 24</small></dd></div>
+  <div><dt>通过断言</dt><dd>14 <small>/ 14</small></dd></div>
+  <div><dt>观察到的崩溃</dt><dd>0 <small>次</small></dd></div>
+</dl>
+<section>
+<div class="section-title"><h2 id="proof">从界面核对测试结果</h2><small>选择步骤查看实测截图，点击图片可查看原图</small></div>
+<div class="evidence" role="radiogroup" aria-labelledby="proof">
+  <input type="radio" name="stage" id="first">
+  <label for="first"><em>01</em><b>打开两页文档</b><span>总页数为 2。当前页输入框读数为 1，初始缩放设为 80%。</span></label>
+  <figure><a href="../images/sumatra-page1.png"><img src="../images/sumatra-page1.png" alt="阅读器显示第 1 页，正文题为两款 Windows 桌面应用的通用性验证"></a>
+  <figcaption><b>第 2 步</b>　左上角为 1 / 2。正文中出现的崩溃次数属于上一轮课程报告。</figcaption></figure>
+  <input type="radio" name="stage" id="second" checked>
+  <label for="second"><em>02</em><b>翻到第 2 页</b><span>点击下一页。页码框的名称仍为“/ 2”，实际值已从 1 变为 2。</span></label>
+  <figure><a href="../images/sumatra-page2.png"><img src="../images/sumatra-page2.png" alt="SumatraPDF 页码框显示 2，正文变为怎样验证平台能跨应用工作"></a>
+  <figcaption><b>第 4 步</b>　左上角为 2 / 2，正文也已改变。平台自动比对页码，截图用于人工核对。</figcaption></figure>
+  <input type="radio" name="stage" id="zoom">
+  <label for="zoom"><em>03</em><b>返回首页并放大</b><span>点击上一页后页码回到 1。放大后读到 100%，页码仍为 1。</span></label>
+  <figure><a href="../images/sumatra-zoom.png"><img src="../images/sumatra-zoom.png" alt="返回第 1 页后放大的正文，页码仍为 1"></a>
+  <figcaption><b>第 6 至 9 步</b>　画面显示放大后的第 1 页。平台从短暂显示的缩放提示读取比例。</figcaption></figure>
+  <input type="radio" name="stage" id="done">
+  <label for="done"><em>04</em><b>缩回 80% 并结束</b><span>第 11 步核对缩放提示，第 12 步核对仍在第 1 页。7 项断言通过。</span></label>
+  <figure><a href="../images/sumatra-passed.png"><img src="../images/sumatra-passed.png" alt="ProbeFuzz 实测界面，运行进度 12/12，用例通过，发现问题为零"></a>
+  <figcaption><b>第一次正式运行</b>　平台完成 1 次等待、4 次点击、5 次页码断言和 2 次缩放断言。</figcaption></figure>
+  <input type="radio" name="stage" id="wrong">
+  <label for="wrong"><em>对照</em><b>把预期页码改为 1</b><span>第 4 步实际读到 2，平台报出断言失败。此对照单独计数。</span></label>
+  <figure><a href="../images/sumatra-control.png"><img src="../images/sumatra-control.png" alt="故意写错预期页码，第四步报告预期 1 实际 2，发现问题为零"></a>
+  <figcaption><b>负向对照</b>　阅读器翻页正确。用例前三步完成，第 4 步因预期写错而失败，其余 8 步未执行。</figcaption></figure>
+</div>
+<p class="tip">阅读器打开的是第八轮课程报告副本。截图中的报告正文用于辨认页面，本轮结果以平台记录的控件读数为准。</p>
+</section>
+<section>
+<div class="section-title"><h2>正式运行与补充验证</h2><a href="sumatra-brief.html">查看正式运行的编号简报</a></div>
+<div class="table"><table aria-label="四次用例结果">
+<thead><tr><th>运行条件</th><th>完成步骤</th><th>通过断言</th><th>用时</th><th>结论</th></tr></thead>
+<tbody>
+<tr><td>正式 · 独立配置 A</td><td>12 / 12</td><td>7 / 7</td><td>15.36 秒</td><td class="good">通过</td></tr>
+<tr><td>正式 · 独立配置 B</td><td>12 / 12</td><td>7 / 7</td><td>15.47 秒</td><td class="good">通过</td></tr>
+<tr><td>兼容性 · 阅读器 便携版</td><td>12 / 12</td><td>7 / 7</td><td>15.53 秒</td><td class="good">通过</td></tr>
+<tr><td>对照 · 故意写错页码</td><td>3 / 12</td><td>1 / 7</td><td>9.53 秒</td><td class="check">断言失败，预期 1，实际 2</td></tr>
+</tbody></table></div>
+<p class="tip">表中另列中文路径和负向对照。两次补充运行使用同一份可执行文件的副本，文件名为 SumatraPDF.exe。独立的控件检查读到 39 个控件，未计入运行次数。</p>
+<details>
+<summary>展开第一次正式运行的 12 个步骤与实际读数</summary>
+<table aria-label="第一次运行的完整步骤"><thead><tr><th>步骤</th><th>操作或断言</th><th>预期</th><th>实际</th><th>结果</th><th>用时</th></tr></thead>
+<tbody>
+<tr><td>01</td><td>等待总页数 / 2</td><td>—</td><td>—</td><td class="good">通过</td><td>390 ms</td></tr>
+<tr><td>02</td><td>检查页码</td><td>1</td><td>1</td><td class="good">通过</td><td>389 ms</td></tr>
+<tr><td>03</td><td>点击下一页</td><td>—</td><td>—</td><td class="good">已执行</td><td>2422 ms</td></tr>
+<tr><td>04</td><td>检查页码</td><td>2</td><td>2</td><td class="good">通过</td><td>483 ms</td></tr>
+<tr><td>05</td><td>点击上一页</td><td>—</td><td>—</td><td class="good">已执行</td><td>2454 ms</td></tr>
+<tr><td>06</td><td>检查页码</td><td>1</td><td>1</td><td class="good">通过</td><td>468 ms</td></tr>
+<tr><td>07</td><td>点击放大</td><td>—</td><td>—</td><td class="good">已执行</td><td>2515 ms</td></tr>
+<tr><td>08</td><td>检查缩放提示</td><td>缩放: 100%</td><td>缩放: 100%</td><td class="good">通过</td><td>530 ms</td></tr>
+<tr><td>09</td><td>检查页码</td><td>1</td><td>1</td><td class="good">通过</td><td>500 ms</td></tr>
+<tr><td>10</td><td>点击缩小</td><td>—</td><td>—</td><td class="good">已执行</td><td>2515 ms</td></tr>
+<tr><td>11</td><td>检查缩放提示</td><td>缩放: 80%</td><td>缩放: 80%</td><td class="good">通过</td><td>514 ms</td></tr>
+<tr><td>12</td><td>检查页码</td><td>1</td><td>1</td><td class="good">通过</td><td>469 ms</td></tr>
+</tbody></table>
+</details>
+</section>
+<div class="notes">
+  <div><h3>平台如何判断通过</h3><p>平台通过 Windows UI Automation 定位新进程的可见控件。它从页码输入框读取实际值，从缩放提示读取文本。每次都使用独立配置、单页视图和 25% 缩放步长。四次运行均收到正常关闭的返回码 0。</p></div>
+  <div><h3>结论适用范围</h3><p>本次覆盖简体中文便携版与一份两页 PDF。自动化脚本代选目录和确认启动。测试可验证指定的阅读操作，未覆盖其他版本、任意文档、打印或逐像素渲染质量。</p></div>
+</div>
+</main>
+<footer><span>ProbeFuzz　/　软件安全课程　·　2026 年 12 月 20 日实测</span><span>已省略本机绝对路径和进程号</span></footer>
+</body>
+</html>

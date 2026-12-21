@@ -1,0 +1,13 @@
+# Preserve the bytes referenced by the course material manifests.
+video/demo.srt -text whitespace=cr-at-eol
+video/brief.html -text whitespace=cr-at-eol
+video/index.html text eol=lf
+video/*.json text eol=lf
+prompt/index.html text eol=lf
+prompt/attachments/*.txt text eol=lf
+prompt/transcripts/*.md text eol=lf
+prompt/transcripts/index.json text eol=lf
+*.mp4 binary
+*.jpg binary
+*.png binary
+*.pdf binary

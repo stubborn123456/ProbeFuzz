@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notepad++ 的编辑、转码与重开验证 · ProbeFuzz</title>
+<style>
+:root{--navy:#132746;--blue:#194eab;--muted:#536681;--fog:#f0f5fb;--line:#dbe4f0;--green:#056253;--orange:#94490a}
+*{box-sizing:border-box}
+html{scroll-padding-top:1em}
+body{margin:0;background:var(--fog);color:var(--navy);font:16px/1.68 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,.wrap{width:min(1100px,94%);margin:auto}
+header{background:var(--navy);color:#fff;padding:25px 0 40px}
+.top,nav,.split,.meta{display:flex;gap:1.1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top{padding-bottom:17px;border-bottom:1px solid #364967}
+.logo{font-weight:800;letter-spacing:.09em}.top span,.meta{color:#c9d9f6;font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}nav a{color:#e7efff;font-size:14px;text-decoration:none}nav a:hover{text-decoration:underline}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(30px,4vw,45px);line-height:1.24;margin:9px 0 16px}
+.lead{font-size:17px;color:#e1ecff;max-width:900px}
+.meta{margin-top:23px;justify-content:flex-start;gap:10px}
+.meta span+span{border-left:1px solid #7890ac;padding-left:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border-radius:15px;border:1px solid var(--line);margin-top:-20px;background:white;overflow:hidden;box-shadow:0 5px 16px #14254806}
+.kpis div{padding:18px 23px;border-left:1px solid var(--line)}.kpis div:first-child{border:0}
+.kpis b{display:block;line-height:1.28;font-size:32px;color:var(--green);margin:4px 0;letter-spacing:.01em}
+small,figcaption,footer,.sub{font-size:14px;color:var(--muted)}
+article,.notice{margin:19px 0;padding:24px 28px;border-radius:15px;border:1px solid var(--line);background:#fff}
+.notice{background:#fff7e7;border-color:#f1d3a4;color:#693709;display:flex;gap:14px;padding:15px 22px;align-items:baseline}
+.notice a{color:var(--orange);font-weight:650}.notice b{white-space:nowrap}
+.num{font:bold 13px/1.2 "Segoe UI",sans-serif;color:var(--blue);letter-spacing:.09em}
+h2{font-size:24px;line-height:1.35;margin:3px 0 10px}
+h3{font-size:18px;margin-bottom:5px}
+p+p{margin-top:10px}.split>div{flex:1 1 260px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:17px 0}
+figure{min-width:0}figure a{display:block}
+img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:9px}
+figcaption{margin-top:7px}
+.table{overflow-x:auto;margin:16px 0 11px;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
+th,td{padding:10px 15px;white-space:nowrap}th{font-size:14px;background:var(--fog);color:#3d5373}
+td{border-top:1px solid var(--line)}tr:nth-child(even) td{background:#f9fbfe}
+.results td:nth-child(n+3),.results th:nth-child(n+3){text-align:center}
+.results td:nth-child(n+3),.ok{color:var(--green);font-weight:600}
+.info{border-left:3px solid #5a8ed2;padding:9px 15px;background:#f3f7fc;margin:15px 0 0}
+details{margin-top:15px}summary{cursor:pointer;color:var(--blue);font-weight:600}details figure{margin-top:10px}
+.different{color:var(--orange);font-weight:650}strong{color:var(--navy)}
+footer{padding:4px 6px 32px}footer p{margin-top:9px}code{overflow-wrap:anywhere;font-size:14px}
+@media(max-width:780px){.kpis{grid-template-columns:1fr 1fr}.kpis div{padding:12px 14px}.kpis b{font-size:26px}.kpis div:nth-child(n+3){border-top:1px solid var(--line)}.grid{grid-template-columns:1fr}article,.notice{padding:16px}.notice{display:block}.notice b{display:block;margin-bottom:4px}.top,nav{gap:10px}h2{font-size:21px}body{font-size:15px}td,th{padding:9px 10px}}
+@media screen and (max-width:780px){
+.table{border:0;overflow:visible}table,tbody,tr,td{display:block;width:100%}
+thead{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+tr{border-radius:10px;border:1px solid var(--line);margin-bottom:10px;overflow:hidden}
+td,.results td:nth-child(n+3){display:flex;align-items:baseline;justify-content:space-between;text-align:right;gap:10px;white-space:normal;padding:6px 12px;font-size:14px}
+td:first-child{background:var(--fog)!important;border:none;font-weight:650;color:var(--navy)}
+td:before{content:attr(data-label);color:var(--muted);font-weight:400;text-align:left}
+tr:nth-child(even) td{background:white}
+}
+@media print{body{background:white}*{print-color-adjust:exact}nav{display:none}.grid{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(4,1fr)}.table{overflow:visible}td,th{white-space:normal;font-size:10pt;padding:6px}figure,tr,.notice{break-inside:avoid}article{padding:10px;margin:12px 0}.kpis div{padding:9px}.kpis b{font-size:21px}}
+
+.codepair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.codepair div{min-width:0;background:#f3f6fc;border-radius:10px;padding:13px 18px}
+.codepair div+div{background:#edf8f6}
+.codepair b{font-size:14px;color:var(--blue)}
+.codepair div+div b{color:var(--green)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 0;font:15px/1.6 Consolas,"Microsoft YaHei",monospace}
+.summary{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+h1,h2{ text-wrap:balance }p{ text-wrap:pretty }
+@media screen and (max-width:580px){.meta{display:grid;grid-template-columns:1fr 1fr}.meta span:nth-child(3){border:0;padding-left:0}}
+@media screen and (max-width:550px){.codepair{grid-template-columns:1fr}.meta{font-size:13px;gap:7px}.kpis b{font-size:24px}.kpis small{font-size:12px}.kpis div{padding:12px}.top .logo{width:100%}nav{gap:13px}.lead{font-size:16px}}
+@media print{.codepair,.info,details{break-inside:avoid}h2{break-after:avoid}.top{padding-bottom:8px}header{padding:12px 0 28px}}
+#steps{padding-top:22px}.trace{background:#fafcff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-top:10px}
+.trace[open]{background:white}.trace summary span{font-size:14px;font-weight:400;color:var(--muted)}
+.only{accent-color:var(--blue);margin:15px 7px 0 0;vertical-align:-1px}.trace label{font-size:14px;cursor:pointer}
+.only:checked~.table .operation{display:none}.trace td{vertical-align:top;font-size:14px}
+.trace th,.trace td{padding:8px 11px}.trace pre{margin:2px 0 0;font-size:14px}.trace td:nth-child(4){white-space:normal}
+.trace :is(td,th):nth-child(n+5){text-align:right}.assertion td:nth-child(3){color:var(--green)}
+@media screen and (max-width:780px){.trace{padding:10px}.trace td:nth-child(4){display:block;text-align:left}.trace td:nth-child(4):before{display:block;font-size:12px}.trace pre{font-size:13px}.trace td{padding:5px 9px}}
+@media print{.only,.trace label{display:none}.trace{break-inside:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><div class="logo">PROBEFUZZ　<span>软件安全课程实验　/　09 C</span></div>
+<nav aria-label="实验章节"><a href="#files">文档变化</a><a href="#ui">界面取证</a><a href="#steps">逐步读数</a><a href="#matrix">兼容性</a><a href="#control">错误对照</a></nav></div>
+<div class="meta"><span>2026 年 12 月 21 日</span><span>Windows 11</span><span>Notepad++ 8.9.9.1 x64</span><span>简体中文与英文 · 副屏</span></div>
+<h1>保存以后，重新打开的内容还对吗？</h1>
+<p class="lead">Notepad++ 分别在中英文界面完成编辑和转码。三份文档在新进程中只读重开，正文、换行和编码均符合预期，两次检查得到的文件字节也完全相同。</p>
+</div></header>
+<main>
+<div class="kpis" aria-label="两次正式验证的合计">
+<div>界面步骤完成<b>82 / 82</b><small>两种语言各 41 步</small></div>
+<div>界面断言通过<b>52 / 52</b><small>选中标签、正文和状态栏</small></div>
+<div>文件逐字节一致<b>12 / 12</b><small>每组 3 份文档，各检查两次</small></div>
+<div>目标崩溃<b>0</b><small>4 个编辑器进程均正常关闭</small></div>
+</div>
+<div class="notice"><b>验证范围</b><span>只使用平台新建的三份课程副本。另做中文路径、主动停止和错误预期实验，均单列。<a href="notepad-brief.html">查看四条正式记录的编号简报</a></span></div>
+<article id="files">
+<span class="num">01　/　文档变化</span>
+<h2>三份文件各检验什么？</h2>
+<p>第一份检查大小写、撤消和恢复。第二份包含中文、数字与表情，用来验证换行和字符编码能否同时转换。第三份从 UTF-16 转回带 BOM 的 UTF&#8209;8。BOM 是文件开头用于标识编码的字节序标记。</p>
+<div class="table"><table class=""><thead><tr><th scope="col">文档</th><th scope="col">原件格式</th><th scope="col">实际保存格式</th><th scope="col">字节数变化</th><th scope="col">两轮共四次核对</th></tr></thead><tbody>
+<tr><td data-label="文档">01 课程笔记</td><td data-label="原件格式">UTF-8 · CRLF</td><td data-label="实际保存格式">UTF-8 · LF</td><td data-label="字节数变化">65 → 63</td><td data-label="两轮共四次核对"><span class="ok">4 / 4 一致</span></td></tr>
+<tr><td data-label="文档">02 编码验证</td><td data-label="原件格式">UTF-8 BOM · LF</td><td data-label="实际保存格式">UTF-16 LE BOM · CRLF</td><td data-label="字节数变化">39 → 46</td><td data-label="两轮共四次核对"><span class="ok">4 / 4 一致</span></td></tr>
+<tr><td data-label="文档">03 复习记录</td><td data-label="原件格式">UTF-16 LE BOM · CRLF</td><td data-label="实际保存格式">UTF-8 BOM · CRLF</td><td data-label="字节数变化">34 → 25</td><td data-label="两轮共四次核对"><span class="ok">4 / 4 一致</span></td></tr>
+</tbody></table></div>
+<div class="codepair">
+<div><b>课程笔记　/　编辑前 · Windows 换行</b><pre>ProbeFuzz Demo 2026
+软件测试 · 学号 A-01
+hello World ✔</pre></div>
+<div><b>课程笔记　/　重开后 · Unix 换行</b><pre>PROBEFUZZ DEMO 2026
+软件测试 · 学号 A-01
+HELLO WORLD ✔</pre></div>
+</div>
+<p class="sub">编辑第 6 步确认英文已转为大写，第 8 步确认撤消后原文恢复，第 10 步确认重做生效。两处 CRLF 各减少一个回车字节，保存后文件缩短 2 字节。</p>
+</article>
+<article id="ui">
+<span class="num">02　/　界面取证</span>
+<div class="summary"><h2>编辑器读数与磁盘内容交叉检查</h2><small>点击截图查看原图</small></div>
+<p>平台校验窗口所属进程、当前文档路径、标签选中状态和菜单名称，再调用编辑器的菜单命令。保存后关闭进程，读取三份文件的全部字节。第二个进程使用另一份配置，逐个确认标签、只读状态、正文和状态栏，再关窗检查磁盘文件和原件。</p>
+<div class="grid">
+<figure><a href="../images/notepad-uppercase.png"><img loading="lazy" src="../images/notepad-uppercase.png" alt="Notepad++ 中的课程笔记已转为大写，状态栏显示 Unix LF 和 UTF-8"></a><figcaption>编辑第 14 步。第一份文档已保存，标题中的修改标记消失。状态栏显示 Unix (LF) 和 UTF-8。</figcaption></figure>
+<figure><a href="../images/notepad-readonly.png"><img loading="lazy" src="../images/notepad-readonly.png" alt="Notepad++ 只读进程显示中文和表情，状态栏为 Windows CR LF、UTF-16 LE BOM"></a><figcaption>重开第 7 步。第二份文档保留中文和表情，状态栏显示 Windows (CR LF) 与 UTF-16 LE BOM。</figcaption></figure>
+</div>
+<div class="info"><strong>长度 38，文件却有 46 字节，内容有损失吗？</strong><p>第二份文档重开时，状态栏显示长度 38。将读到的正文单独编码为无 BOM 的 UTF-8，恰好得到 38 字节。按实际磁盘格式编码得到 44 字节，再加 2 字节的 UTF-16 LE 文件头，共 46 字节。两边正文相同，平台直接比较文件字节来判定保存结果。</p></div>
+<section id="steps" aria-label="实测步骤"><h3>逐步核对两次正式记录</h3>
+<p class="sub">断言行显示两种语言都读到的实际值，已逐项与期望核对。操作行列出实际调用的中英文菜单名。用时取自单步事件，不含步骤间停顿和程序启动时间。</p>
+<details class="trace"><summary>编辑、转码与保存　<span>30 步 · 17 条断言</span></summary>
+<input class="only" id="edit-only" type="checkbox"><label for="edit-only">只看 17 条断言</label>
+<div class="table"><table><thead><tr><th scope="col">步骤</th><th scope="col">当前文档</th><th scope="col">类型</th><th scope="col">两次共同读数或中英文菜单</th><th scope="col">中文用时</th><th scope="col">英文用时</th></tr></thead><tbody>
+<tr class="assertion"><td data-label="步骤"><div>01</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>标签选中断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">已选中</span></div></td><td data-label="中文用时"><div>46 ms</div></td><td data-label="英文用时"><div>46 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>02</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>正文断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="sub">换行 CRLF</span><pre>ProbeFuzz Demo 2026
+软件测试 · 学号 A-01
+hello World ✔</pre></div></td><td data-label="中文用时"><div>47 ms</div></td><td data-label="英文用时"><div>46 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>03</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>格式断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">Windows (CR LF) · UTF-8</span></div></td><td data-label="中文用时"><div>47 ms</div></td><td data-label="英文用时"><div>46 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>04</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>全选 <span class="sub">/ Select All</span></div></td><td data-label="中文用时"><div>61 ms</div></td><td data-label="英文用时"><div>63 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>05</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>转成大写 <span class="sub">/ UPPERCASE</span></div></td><td data-label="中文用时"><div>78 ms</div></td><td data-label="英文用时"><div>61 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>06</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>正文断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="sub">换行 CRLF</span><pre>PROBEFUZZ DEMO 2026
+软件测试 · 学号 A-01
+HELLO WORLD ✔</pre></div></td><td data-label="中文用时"><div>61 ms</div></td><td data-label="英文用时"><div>63 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>07</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>撤消 <span class="sub">/ Undo</span></div></td><td data-label="中文用时"><div>77 ms</div></td><td data-label="英文用时"><div>61 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>08</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>正文断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="sub">换行 CRLF</span><pre>ProbeFuzz Demo 2026
+软件测试 · 学号 A-01
+hello World ✔</pre></div></td><td data-label="中文用时"><div>63 ms</div></td><td data-label="英文用时"><div>47 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>09</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>恢复 <span class="sub">/ Redo</span></div></td><td data-label="中文用时"><div>78 ms</div></td><td data-label="英文用时"><div>63 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>10</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>正文断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="sub">换行 CRLF</span><pre>PROBEFUZZ DEMO 2026
+软件测试 · 学号 A-01
+HELLO WORLD ✔</pre></div></td><td data-label="中文用时"><div>78 ms</div></td><td data-label="英文用时"><div>61 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>11</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>转为 Unix 格式 (LF) <span class="sub">/ Unix (LF)</span></div></td><td data-label="中文用时"><div>61 ms</div></td><td data-label="英文用时"><div>46 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>12</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>格式断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">Unix (LF) · UTF-8</span></div></td><td data-label="中文用时"><div>63 ms</div></td><td data-label="英文用时"><div>46 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>13</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>正文断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="sub">换行 LF</span><pre>PROBEFUZZ DEMO 2026
+软件测试 · 学号 A-01
+HELLO WORLD ✔</pre></div></td><td data-label="中文用时"><div>61 ms</div></td><td data-label="英文用时"><div>61 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>14</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>保存 <span class="sub">/ Save</span></div></td><td data-label="中文用时"><div>109 ms</div></td><td data-label="英文用时"><div>78 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>15</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>标签页2 <span class="sub">/ 2nd Tab</span></div></td><td data-label="中文用时"><div>77 ms</div></td><td data-label="英文用时"><div>77 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>16</div></td><td data-label="当前文档"><div>02 编码验证</div></td><td data-label="类型"><div>标签选中断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">已选中</span></div></td><td data-label="中文用时"><div>47 ms</div></td><td data-label="英文用时"><div>63 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>17</div></td><td data-label="当前文档"><div>02 编码验证</div></td><td data-label="类型"><div>正文断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="sub">换行 LF</span><pre>资料 Beta
+第二行 12
+中文 😃</pre></div></td><td data-label="中文用时"><div>61 ms</div></td><td data-label="英文用时"><div>47 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>18</div></td><td data-label="当前文档"><div>02 编码验证</div></td><td data-label="类型"><div>格式断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">Unix (LF) · UTF-8-BOM</span></div></td><td data-label="中文用时"><div>63 ms</div></td><td data-label="英文用时"><div>46 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>19</div></td><td data-label="当前文档"><div>02 编码验证</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>转为 Windows 格式 (CR LF) <span class="sub">/ Windows (CR LF)</span></div></td><td data-label="中文用时"><div>63 ms</div></td><td data-label="英文用时"><div>46 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>20</div></td><td data-label="当前文档"><div>02 编码验证</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>转为 UTF-16 LE BOM 编码 <span class="sub">/ Convert to UTF-16 LE BOM</span></div></td><td data-label="中文用时"><div>92 ms</div></td><td data-label="英文用时"><div>78 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>21</div></td><td data-label="当前文档"><div>02 编码验证</div></td><td data-label="类型"><div>正文断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="sub">换行 CRLF</span><pre>资料 Beta
+第二行 12
+中文 😃</pre></div></td><td data-label="中文用时"><div>63 ms</div></td><td data-label="英文用时"><div>46 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>22</div></td><td data-label="当前文档"><div>02 编码验证</div></td><td data-label="类型"><div>格式断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">Windows (CR LF) · UTF-16 LE BOM</span></div></td><td data-label="中文用时"><div>78 ms</div></td><td data-label="英文用时"><div>47 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>23</div></td><td data-label="当前文档"><div>02 编码验证</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>保存 <span class="sub">/ Save</span></div></td><td data-label="中文用时"><div>141 ms</div></td><td data-label="英文用时"><div>61 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>24</div></td><td data-label="当前文档"><div>02 编码验证</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>标签页1 <span class="sub">/ 1st Tab</span></div></td><td data-label="中文用时"><div>109 ms</div></td><td data-label="英文用时"><div>78 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>25</div></td><td data-label="当前文档"><div>03 复习记录</div></td><td data-label="类型"><div>标签选中断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">已选中</span></div></td><td data-label="中文用时"><div>61 ms</div></td><td data-label="英文用时"><div>46 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>26</div></td><td data-label="当前文档"><div>03 复习记录</div></td><td data-label="类型"><div>正文断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="sub">换行 CRLF</span><pre>复习 C
+final 97 分</pre></div></td><td data-label="中文用时"><div>47 ms</div></td><td data-label="英文用时"><div>63 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>27</div></td><td data-label="当前文档"><div>03 复习记录</div></td><td data-label="类型"><div>格式断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">Windows (CR LF) · UTF-16 LE BOM</span></div></td><td data-label="中文用时"><div>63 ms</div></td><td data-label="英文用时"><div>46 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>28</div></td><td data-label="当前文档"><div>03 复习记录</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>转为 UTF-8 BOM 编码 <span class="sub">/ Convert to UTF-8-BOM</span></div></td><td data-label="中文用时"><div>94 ms</div></td><td data-label="英文用时"><div>94 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>29</div></td><td data-label="当前文档"><div>03 复习记录</div></td><td data-label="类型"><div>格式断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">Windows (CR LF) · UTF-8-BOM</span></div></td><td data-label="中文用时"><div>46 ms</div></td><td data-label="英文用时"><div>63 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>30</div></td><td data-label="当前文档"><div>03 复习记录</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>保存 <span class="sub">/ Save</span></div></td><td data-label="中文用时"><div>92 ms</div></td><td data-label="英文用时"><div>125 ms</div></td></tr>
+</tbody></table></div></details>
+<details class="trace"><summary>新进程只读重开　<span>11 步 · 9 条断言</span></summary>
+<input class="only" id="reopen-only" type="checkbox"><label for="reopen-only">只看 9 条断言</label>
+<div class="table"><table><thead><tr><th scope="col">步骤</th><th scope="col">当前文档</th><th scope="col">类型</th><th scope="col">两次共同读数或中英文菜单</th><th scope="col">中文用时</th><th scope="col">英文用时</th></tr></thead><tbody>
+<tr class="assertion"><td data-label="步骤"><div>01</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>标签选中断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">已选中</span></div></td><td data-label="中文用时"><div>47 ms</div></td><td data-label="英文用时"><div>46 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>02</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>正文断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="sub">换行 LF</span><pre>PROBEFUZZ DEMO 2026
+软件测试 · 学号 A-01
+HELLO WORLD ✔</pre></div></td><td data-label="中文用时"><div>46 ms</div></td><td data-label="英文用时"><div>46 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>03</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>格式断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">Unix (LF) · UTF-8</span></div></td><td data-label="中文用时"><div>61 ms</div></td><td data-label="英文用时"><div>125 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>04</div></td><td data-label="当前文档"><div>01 课程笔记</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>标签页2 <span class="sub">/ 2nd Tab</span></div></td><td data-label="中文用时"><div>61 ms</div></td><td data-label="英文用时"><div>77 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>05</div></td><td data-label="当前文档"><div>02 编码验证</div></td><td data-label="类型"><div>标签选中断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">已选中</span></div></td><td data-label="中文用时"><div>47 ms</div></td><td data-label="英文用时"><div>63 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>06</div></td><td data-label="当前文档"><div>02 编码验证</div></td><td data-label="类型"><div>正文断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="sub">换行 CRLF</span><pre>资料 Beta
+第二行 12
+中文 😃</pre></div></td><td data-label="中文用时"><div>47 ms</div></td><td data-label="英文用时"><div>46 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>07</div></td><td data-label="当前文档"><div>02 编码验证</div></td><td data-label="类型"><div>格式断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">Windows (CR LF) · UTF-16 LE BOM</span></div></td><td data-label="中文用时"><div>63 ms</div></td><td data-label="英文用时"><div>63 ms</div></td></tr>
+<tr class="operation"><td data-label="步骤"><div>08</div></td><td data-label="当前文档"><div>02 编码验证</div></td><td data-label="类型"><div>菜单命令</div></td><td data-label="两次共同读数或中英文菜单"><div>标签页1 <span class="sub">/ 1st Tab</span></div></td><td data-label="中文用时"><div>94 ms</div></td><td data-label="英文用时"><div>61 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>09</div></td><td data-label="当前文档"><div>03 复习记录</div></td><td data-label="类型"><div>标签选中断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">已选中</span></div></td><td data-label="中文用时"><div>78 ms</div></td><td data-label="英文用时"><div>63 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>10</div></td><td data-label="当前文档"><div>03 复习记录</div></td><td data-label="类型"><div>正文断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="sub">换行 CRLF</span><pre>复习 C
+final 97 分</pre></div></td><td data-label="中文用时"><div>61 ms</div></td><td data-label="英文用时"><div>61 ms</div></td></tr>
+<tr class="assertion"><td data-label="步骤"><div>11</div></td><td data-label="当前文档"><div>03 复习记录</div></td><td data-label="类型"><div>格式断言</div></td><td data-label="两次共同读数或中英文菜单"><div><span class="ok">Windows (CR LF) · UTF-8-BOM</span></div></td><td data-label="中文用时"><div>63 ms</div></td><td data-label="英文用时"><div>63 ms</div></td></tr>
+</tbody></table></div></details>
+</section>
+</article>
+<article id="matrix">
+<span class="num">03　/　兼容性</span>
+<h2>菜单语言和目录路径改变后，结果是否一致？</h2>
+<p>每组先执行 30 步编辑用例，再执行 11 步只读用例。15 次菜单操作与 26 条断言合计 41 步。中文正式运行启用了演示停顿，耗时只供安排录像参考。</p>
+<div class="table"><table class="results"><thead><tr><th scope="col">验证组</th><th scope="col">编辑器界面</th><th scope="col">完成步骤</th><th scope="col">断言通过</th><th scope="col">文件一致</th><th scope="col">耗时</th></tr></thead><tbody>
+<tr><td data-label="验证组">正式 01 · 演示</td><td data-label="编辑器界面">简体中文</td><td data-label="完成步骤">41 / 41</td><td data-label="断言通过">26 / 26</td><td data-label="文件一致">6 / 6</td><td data-label="耗时">26.36 秒</td></tr>
+<tr><td data-label="验证组">正式 02 · 常速</td><td data-label="编辑器界面">English</td><td data-label="完成步骤">41 / 41</td><td data-label="断言通过">26 / 26</td><td data-label="文件一致">6 / 6</td><td data-label="耗时">6.80 秒</td></tr>
+<tr><td data-label="验证组">附加 · 中文与空格路径</td><td data-label="编辑器界面">简体中文</td><td data-label="完成步骤">41 / 41</td><td data-label="断言通过">26 / 26</td><td data-label="文件一致">6 / 6</td><td data-label="耗时">9.67 秒</td></tr>
+</tbody></table></div>
+<p class="sub">平台分别在 1260 × 830 与 980 × 655 工作区显示结果。附加验证将编辑器目录和样本目录都放在含中文及空格的路径中。窗口位置采样没有记录到这些测试窗口进入主屏或取得前台。</p>
+<details open><summary>查看平台完成页与左右对照</summary>
+<figure><a href="../images/notepad-passed.png"><img loading="lazy" src="../images/notepad-passed.png" alt="平台显示 41 个步骤、26 条界面断言和 6 次文件比对全部通过"></a><figcaption>中文正式运行。选中第一份文档，左边是原文，右边是从新进程读回的正文。两栏底部显示文件 SHA-256 前缀。</figcaption></figure>
+</details>
+</article>
+<article id="control">
+<span class="num">04　/　错误对照</span>
+<h2>如果写错预期，平台会报在哪一步？</h2>
+<p>另起一次测试，仅把第二份文档的只读重开编码预期改成 UTF-8 BOM，保留实际保存的 UTF-16 LE BOM。平台在<strong>只读重开第 7 步</strong>报告差异。</p>
+<div class="codepair"><div><b>对照用例的错误预期</b><pre>Windows (CR LF) · UTF-8-BOM</pre></div><div><b>状态栏实际读数</b><pre>Windows (CR LF) · UTF-16 LE BOM</pre></div></div>
+<p>已完成 36 步，22 条断言通过，第一次文件核对通过 3 项。后续检查没有执行，两个编辑器进程正常退出。这是人为设置的断言失败，未计入软件缺陷。</p>
+<details><summary>查看错误文档和实际提示</summary>
+<figure><a href="../images/notepad-control.png"><img loading="lazy" src="../images/notepad-control.png" alt="平台选中编码验证文档并显示第七步所读到的实际编码与错误预期不同"></a><figcaption>平台保留失败所在的文档和阶段。表格中的横线代表尚未核对。</figcaption></figure>
+</details>
+<p class="info"><strong>主动停止也能区分。</strong>另一次运行在编辑第 3 步后停止。三个读数已保留，尚未发出编辑命令，副本与原件相同。平台标记为“已停止”。</p>
+</article>
+<article id="scope">
+<span class="num">05　/　复现与边界</span>
+<h2>如何复现这次验证？</h2>
+<p>从平台选择 <strong>载入示例 → Notepad++ · 编辑、转码与重开</strong>，选择含 <code>notepad++.exe</code> 的可信目录。选择编辑器语言，确认底部提示为副屏，再点击“开始验证”。录制演示时可勾选“演示停顿”。</p>
+<p>初期试验中，直接请求选中标签时自动化调用迟迟没有返回。改为调用已核对的标签菜单，再读取选择状态。另一次在重开前，平台将缩放导致的坐标差异误判为显示器变化。统一坐标后复测通过。这两次现象均未判为编辑器崩溃。</p>
+<p>结论仅覆盖本机便携版、两种界面语言、单编辑区和三份短文档。未验证插件、自定义会话、大文件或其他版本。每次使用独立配置和新建副本，没有打开个人文档。</p>
+</article>
+<footer><p>资料与记录　<a href="notepad-brief.html">四条编号简报</a>　<a href="https://github.com/notepad-plus-plus/notepad-plus-plus/releases/tag/v8.9.9.1">Notepad++ 官方发布页</a>　<a href="https://github.com/notepad-plus-plus/npp-usermanual/blob/master/content/docs/command-prompt.md">启动参数</a>　<a href="https://github.com/notepad-plus-plus/notepad-plus-plus/blob/v8.9.9.1/PowerEditor/src/menuCmdID.h">菜单定义</a>　<a href="https://www.scintilla.org/ScintillaDoc.html#SCI_GETREADONLY">Scintilla 只读标志</a></p>
+<p>图文报告、简报与四张窗口原图可离线查阅。访问外部资料需要网络。复跑指南位于项目的 docs/notepad.md。</p></footer>
+</main>
+</body></html>

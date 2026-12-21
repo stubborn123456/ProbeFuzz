@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7-Zip 的文件与界面验证 · ProbeFuzz</title>
+<style>
+:root{--navy:#132746;--blue:#194eab;--muted:#536681;--fog:#f0f5fb;--line:#dbe4f0;--green:#056253;--orange:#94490a}
+*{box-sizing:border-box}
+html{scroll-padding-top:1em}
+body{margin:0;background:var(--fog);color:var(--navy);font:16px/1.68 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,.wrap{width:min(1100px,94%);margin:auto}
+header{background:var(--navy);color:#fff;padding:25px 0 40px}
+.top,nav,.split,.meta{display:flex;gap:1.1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top{padding-bottom:17px;border-bottom:1px solid #364967}
+.logo{font-weight:800;letter-spacing:.09em}.top span,.meta{color:#c9d9f6;font-size:14px}
+a{color:var(--blue);text-underline-offset:4px}nav a{color:#e7efff;font-size:14px;text-decoration:none}nav a:hover{text-decoration:underline}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(30px,4vw,45px);line-height:1.24;margin:9px 0 16px}
+.lead{font-size:17px;color:#e1ecff;max-width:900px}
+.meta{margin-top:23px;justify-content:flex-start;gap:10px}
+.meta span+span{border-left:1px solid #7890ac;padding-left:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border-radius:15px;border:1px solid var(--line);margin-top:-20px;background:white;overflow:hidden;box-shadow:0 5px 16px #14254806}
+.kpis div{padding:18px 23px;border-left:1px solid var(--line)}.kpis div:first-child{border:0}
+.kpis b{display:block;line-height:1.28;font-size:32px;color:var(--green);margin:4px 0;letter-spacing:.01em}
+small,figcaption,footer,.sub{font-size:14px;color:var(--muted)}
+article,.notice{margin:19px 0;padding:24px 28px;border-radius:15px;border:1px solid var(--line);background:#fff}
+.notice{background:#fff7e7;border-color:#f1d3a4;color:#693709;display:flex;gap:14px;padding:15px 22px;align-items:baseline}
+.notice a{color:var(--orange);font-weight:650}.notice b{white-space:nowrap}
+.num{font:bold 13px/1.2 "Segoe UI",sans-serif;color:var(--blue);letter-spacing:.09em}
+h2{font-size:24px;line-height:1.35;margin:3px 0 10px}
+h3{font-size:18px;margin-bottom:5px}
+p+p{margin-top:10px}.split>div{flex:1 1 260px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:17px 0}
+figure{min-width:0}figure a{display:block}
+img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:9px}
+figcaption{margin-top:7px}
+.table{overflow-x:auto;margin:16px 0 11px;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
+th,td{padding:10px 15px;white-space:nowrap}th{font-size:14px;background:var(--fog);color:#3d5373}
+td{border-top:1px solid var(--line)}tr:nth-child(even) td{background:#f9fbfe}
+.results td:nth-child(n+3),.results th:nth-child(n+3){text-align:center}
+.results td:nth-child(n+3),.ok{color:var(--green);font-weight:600}
+.info{border-left:3px solid #5a8ed2;padding:9px 15px;background:#f3f7fc;margin:15px 0 0}
+details{margin-top:15px}summary{cursor:pointer;color:var(--blue);font-weight:600}details figure{margin-top:10px}
+.different{color:var(--orange);font-weight:650}strong{color:var(--navy)}
+footer{padding:4px 6px 32px}footer p{margin-top:9px}code{overflow-wrap:anywhere;font-size:14px}
+@media(max-width:780px){.kpis{grid-template-columns:1fr 1fr}.kpis div{padding:12px 14px}.kpis b{font-size:26px}.kpis div:nth-child(n+3){border-top:1px solid var(--line)}.grid{grid-template-columns:1fr}article,.notice{padding:16px}.notice{display:block}.notice b{display:block;margin-bottom:4px}.top,nav{gap:10px}h2{font-size:21px}body{font-size:15px}td,th{padding:9px 10px}}
+@media screen and (max-width:780px){
+.table{border:0;overflow:visible}table,tbody,tr,td{display:block;width:100%}
+thead{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+tr{border-radius:10px;border:1px solid var(--line);margin-bottom:10px;overflow:hidden}
+td,.results td:nth-child(n+3){display:flex;align-items:baseline;justify-content:space-between;text-align:right;gap:10px;white-space:normal;padding:6px 12px;font-size:14px}
+td:first-child{background:var(--fog)!important;border:none;font-weight:650;color:var(--navy)}
+td:before{content:attr(data-label);color:var(--muted);font-weight:400;text-align:left}
+tr:nth-child(even) td{background:white}
+}
+@media print{body{background:white}*{print-color-adjust:exact}nav{display:none}.grid{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(4,1fr)}.table{overflow:visible}td,th{white-space:normal;font-size:10pt;padding:6px}figure,tr,.notice{break-inside:avoid}article{padding:10px;margin:12px 0}.kpis div{padding:9px}.kpis b{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><div class="logo">PROBEFUZZ　<span>软件安全课程实验　/　09 B</span></div>
+<nav aria-label="实验章节"><a href="#compare">文件比对</a><a href="#screen">界面读数</a><a href="#repeat">复测记录</a><a href="#control">反向验证</a></nav></div>
+<div class="meta"><span>2026 年 12 月 21 日</span><span>Windows 11</span><span>7-Zip 26.06 x64</span><span>简体中文 · 副屏</span></div>
+<h1>7-Zip 的文件与界面验证</h1>
+<p class="lead">六个样本在 ZIP 和 7z 中都能完整还原。文件管理器完成了目录浏览和选中状态检查。自动化选中一项后，状态栏仍显示零项，值得单独复核。</p>
+</div></header>
+<main>
+<div class="kpis" aria-label="第二次正式运行的结果">
+<div>文件内容一致<b>24 / 24</b><small>6 个样本 × 4 种比对</small></div>
+<div>界面步骤完成<b>14 / 14</b><small>3 次等待、5 次操作、6 条断言</small></div>
+<div>选中状态断言<b>6 / 6</b><small>4 项已选中、2 项未选中</small></div>
+<div>目标崩溃<b>0</b><small>11 个命令及文件管理器正常退出</small></div>
+</div>
+<div class="notice"><b>1 条兼容性观察</b><span>列表读数和状态栏计数不同。下方保留了窗口原图、延时读数和判断依据。<a href="#screen">查看差异</a></span></div>
+<article id="compare">
+<span class="num">01　/　文件比对</span>
+<h2>压缩前后的内容相同吗？</h2>
+<p>平台把 284,686 字节的课程文件写入新目录。由 <code>7z.exe</code> 创建 ZIP 和 7z，再列出、测试、解压。另用 Python 的 <code>zipfile</code> 读取前一个 ZIP，并生成新的 ZIP 交回 7-Zip 解压。</p>
+<div class="table"><table class="results">
+<thead><tr><th>文件</th><th>原始字节数</th><th>ZIP 还原</th><th>Python 读 ZIP</th><th>7-Zip 读 Python ZIP</th><th>7z 还原</th></tr></thead>
+<tbody>
+<tr><td data-label="文件">成绩表.csv</td><td data-label="原始字节数">24</td><td data-label="ZIP 还原">一致</td><td data-label="Python 读 ZIP">一致</td><td data-label="7-Zip 读 Python ZIP">一致</td><td data-label="7z 还原">一致</td></tr>
+<tr><td data-label="文件">课程 Readme.txt</td><td data-label="原始字节数">50</td><td data-label="ZIP 还原">一致</td><td data-label="Python 读 ZIP">一致</td><td data-label="7-Zip 读 Python ZIP">一致</td><td data-label="7z 还原">一致</td></tr>
+<tr><td data-label="文件">资料/empty.txt</td><td data-label="原始字节数">0</td><td data-label="ZIP 还原">一致</td><td data-label="Python 读 ZIP">一致</td><td data-label="7-Zip 读 Python ZIP">一致</td><td data-label="7z 还原">一致</td></tr>
+<tr><td data-label="文件">资料/pattern.bin</td><td data-label="原始字节数">4,096</td><td data-label="ZIP 还原">一致</td><td data-label="Python 读 ZIP">一致</td><td data-label="7-Zip 读 Python ZIP">一致</td><td data-label="7z 还原">一致</td></tr>
+<tr><td data-label="文件">资料/实验记录.txt</td><td data-label="原始字节数">37</td><td data-label="ZIP 还原">一致</td><td data-label="Python 读 ZIP">一致</td><td data-label="7-Zip 读 Python ZIP">一致</td><td data-label="7z 还原">一致</td></tr>
+<tr><td data-label="文件">资料/课程报告.pdf</td><td data-label="原始字节数">280,479</td><td data-label="ZIP 还原">一致</td><td data-label="Python 读 ZIP">一致</td><td data-label="7-Zip 读 Python ZIP">一致</td><td data-label="7z 还原">一致</td></tr>
+</tbody></table></div>
+<p class="sub">表格取自第二次正式运行。每次比对核对相对路径、目录结构和文件字节，另记录 SHA-256。清单包括一个目录和六个文件。每种格式的压缩包大小可以不同。</p>
+<div class="info">本次 ZIP 为 244,558 字节，Python ZIP 为 244,561 字节，7z 为 240,828 字节。11 次命令的返回码均为 0，原始样本保持不变。</div>
+<details><summary>查看平台完整结果截图</summary><figure><a href="../images/7zip-passed.png"><img src="../images/7zip-passed.png" alt="平台的五个阶段全部通过，另标记一条观察" width="1260" height="830"></a><figcaption>“验证报告”可查看逐项结果及对应界面记录。点击图片可看原图。</figcaption></figure></details>
+</article>
+<article id="screen">
+<span class="num">02　/　文件管理器</span>
+<h2>列表选中一项，状态栏为什么显示零项？</h2>
+<p>平台让 <code>7zFM.exe</code> 打开刚生成的 7z 包，切换根目录的选中项，再进入“资料”目录。下图是第二次正式运行的两个时刻，点击可放大。界面断言读取 Windows UI Automation 提供的真实选中状态。</p>
+<div class="grid">
+<figure><a href="../images/7zip-root.png"><img src="../images/7zip-root.png" width="973" height="627" alt="根目录高亮课程 Readme.txt，底部选定零项"></a><figcaption>第 3 步　根目录中的“课程 Readme.txt”已选中，底部显示 0 / 3。</figcaption></figure>
+<figure><a href="../images/7zip-inside.png"><img src="../images/7zip-inside.png" width="973" height="627" alt="资料目录高亮实验记录.txt，状态栏显示选定 0 / 4 个项目"></a><figcaption>第 12 步　选中“实验记录.txt”。第 13、14 步分别确认该文件已选中、empty.txt 已取消选中。</figcaption></figure>
+</div>
+<h3>换用中文和空格路径，再等几秒</h3>
+<p>在独立复测中，最后一步通过后又读取三次。四个条目中始终只有“实验记录.txt”处于选中状态。</p>
+<div class="table"><table><thead><tr><th>经过时间</th><th>列表选中项</th><th>状态栏原文</th><th>读数对照</th></tr></thead><tbody>
+<tr><td data-label="经过时间">0.360 秒</td><td data-label="列表选中项">实验记录.txt</td><td data-label="状态栏原文">选定 0 / 4 个项目</td><td class="different" data-label="读数对照">1 与 0</td></tr>
+<tr><td data-label="经过时间">1.891 秒</td><td data-label="列表选中项">实验记录.txt</td><td data-label="状态栏原文">选定 0 / 4 个项目</td><td class="different" data-label="读数对照">1 与 0</td></tr>
+<tr><td data-label="经过时间">3.579 秒</td><td data-label="列表选中项">实验记录.txt</td><td data-label="状态栏原文">选定 0 / 4 个项目</td><td class="different" data-label="读数对照">1 与 0</td></tr>
+</tbody></table></div>
+<p><a href="https://github.com/ip7z/7zip/blob/26.06/CPP/7zip/UI/FileManager/PanelListNotify.cpp#L501-L604">7-Zip 26.06 的列表通知处理代码</a>将选中变化与部分按键、鼠标事件分开处理。选中变化本身没有直接请求刷新状态栏。这是解释本次差异的一条线索，尚未证实手工操作会出现同样情况。</p>
+<p class="sub">六条正式断言核对列表项。状态栏作为独立观察保留，不计入断言或崩溃。后台操作没有模拟全局鼠标或键盘。</p>
+</article>
+<article id="repeat">
+<span class="num">03　/　独立复测</span>
+<h2>打开目录后，怎样确认真的进去了？</h2>
+<p>中文路径首次运行中，第 7 步调用成功，第 8 步却等不到 <code>pattern.bin</code>。平台报告“未完成”。后续观察到窗口有时仍停在根目录，因而不能仅凭接口返回就判断目录已打开。</p>
+<div class="table"><table>
+<thead><tr><th>实验</th><th>文件一致</th><th>步骤</th><th>断言</th><th>耗时</th><th>结果或进入方式</th></tr></thead><tbody>
+<tr><td data-label="实验">首次正式运行</td><td data-label="文件一致">24 / 24</td><td data-label="步骤">14 / 14</td><td data-label="断言">6 / 6</td><td data-label="耗时">9.38 秒</td><td class="ok" data-label="结果或进入方式">通过 · 直接进入</td></tr>
+<tr><td data-label="实验">中文路径首次运行</td><td data-label="文件一致">24 / 24</td><td data-label="步骤">7 / 14</td><td data-label="断言">3 / 6</td><td data-label="耗时">17.16 秒</td><td class="different" data-label="结果或进入方式">第 8 步等待超时</td></tr>
+<tr><td data-label="实验">中文路径修正后</td><td data-label="文件一致">24 / 24</td><td data-label="步骤">14 / 14</td><td data-label="断言">6 / 6</td><td data-label="耗时">15.61 秒</td><td class="ok" data-label="结果或进入方式">通过 · 直接进入</td></tr>
+<tr><td data-label="实验">第二次正式运行</td><td data-label="文件一致">24 / 24</td><td data-label="步骤">14 / 14</td><td data-label="断言">6 / 6</td><td data-label="耗时">20.89 秒</td><td class="ok" data-label="结果或进入方式">通过 · 文件 → 打开</td></tr>
+</tbody></table></div>
+<p>现在平台会核对窗口路径和子目录中四个文件名。若仍在原位置，只有在确认进程、窗口、压缩包、根目录清单和唯一选中的“资料”目录后，才会调用一次该窗口的“文件 → 打开”，然后重新检查结果。</p>
+<p class="sub">两次正式运行共 28 步、12 条选中断言，全都通过。<a href="7zip-brief.html">打开报告中心导出的编号简报</a>。中文路径运行独立记录，修正后复测另含延时采样。耗时包含自动化检查，不能作为解压性能排名。</p>
+</article>
+<article id="control">
+<span class="num">04　/　反向验证</span>
+<h2>如果文件大小不变，平台能识别内容变化吗？</h2>
+<div class="grid">
+<div><p>独立对照先让 7-Zip 正常解压 ZIP，然后由测试脚本把解压副本 <code>成绩表.csv</code> 中的 <strong>A,82</strong> 改成 <strong>A,83</strong>。原件、压缩包和程序均保持不变。</p>
+<p>4 次命令全部正常退出。两份文件都是 24 字节，平台仍定位到这一个文件的差异，在第一阶段停止。其余五个文件相同，后续 18 次比对未执行。</p>
+<div class="info">这是人为设置的测试条件，用于核对平台的检测能力。7-Zip 在本次实验中没有自行改动文件内容。</div></div>
+<figure><a href="../images/7zip-control.png"><img src="../images/7zip-control.png" width="1260" height="830" alt="对照试验中成绩表显示内容不同，其余五项一致"></a><figcaption>“5 / 24”表示计划的 24 项中已有 5 项一致，仅有 1 项实测不同。</figcaption></figure>
+</div>
+</article>
+<footer>
+<p><strong>范围</strong>　普通 ZIP、7z、简体中文界面、单一 Windows 11 环境和课程生成的文件。未覆盖加密、分卷、交互式压缩向导或其他版本。两次正式运行都在副屏完成。原图包含项目和实验程序路径。</p>
+<p><a href="https://www.7-zip.org/download.html">7-Zip 官方下载页</a>　·　<a href="https://github.com/ip7z/7zip/releases/tag/26.06">26.06 发布记录</a>　·　<a href="https://raw.githubusercontent.com/microsoft/winget-pkgs/master/manifests/7/7zip/7zip/26.06/7zip.7zip.installer.yaml">WinGet 安装包校验值</a>　·　<a href="#compare">回到文件比对</a></p>
+</footer>
+</main>
+</body>
+</html>

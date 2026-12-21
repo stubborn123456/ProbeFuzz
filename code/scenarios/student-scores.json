@@ -1,0 +1,30 @@
+{
+  "name": "学生管理 · 补录缺考、零分和及格线",
+  "steps": [
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"ModeLabel"},"text":"演示模式","timeout":5},
+    {"op":"select","target":{"control_type":"ListItem","automation_id":"Student_S1004","parent_id":"StudentList"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"DetailName"},"text":"赵一诺","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"DetailStatus"},"text":"待录入","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"DetailMean"},"text":"—","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"EditStudent"},"timeout":5},
+    {"op":"set_text","target":{"control_type":"Edit","automation_id":"MathScore","window_name":"编辑学生"},"text":"0","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"MeanPreview","window_name":"编辑学生"},"text":"预览均分  57.0  ·  需关注","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"SaveStudent","window_name":"编辑学生"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"DetailScore1"},"text":"0","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"DetailMean"},"text":"57.0","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"RosterMean"},"text":"76.5","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"PassRate"},"text":"63.6%","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"EditStudent"},"timeout":5},
+    {"op":"set_text","target":{"control_type":"Edit","automation_id":"MathScore","window_name":"编辑学生"},"text":"60","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"MeanPreview","window_name":"编辑学生"},"text":"预览均分  77.0  ·  已及格","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"SaveStudent","window_name":"编辑学生"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"DetailMean"},"text":"77.0","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"DetailStatus"},"text":"已及格","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"RosterMean"},"text":"78.3","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"PassRate"},"text":"72.7%","timeout":5},
+    {"op":"invoke","target":{"control_type":"Button","automation_id":"NavAnalysis"},"timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"Analysed"},"text":"11 / 12","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"AnalysisMean"},"text":"78.3","timeout":5},
+    {"op":"assert_text","target":{"control_type":"Text","automation_id":"AnalysisRate"},"text":"72.7%","timeout":5}
+  ]
+}

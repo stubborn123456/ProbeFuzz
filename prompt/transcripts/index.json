@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "cutoff": "2026-12-21 12:09:13",
+  "zone": "UTC+08:00",
+  "stats": {
+    "turns": 52,
+    "messages": 551,
+    "roles": {
+      "user": 50,
+      "reply": 34,
+      "progress": 432,
+      "answer": 35
+    },
+    "chapters": 10,
+    "attachments": 3
+  },
+  "sections": [
+    {
+      "id": 1,
+      "title": "Antigravity 初版开发",
+      "file": "01-antigravity.md",
+      "source": "Antigravity",
+      "note": "按原会话顺序保留 7 次提问。开头含用户转贴的更早讨论。末尾三次提问在现存记录中没有可见答复。",
+      "first": "T01",
+      "last": "T07",
+      "turns": 7,
+      "messages": 41,
+      "sha256": "a8f1e00d31621171083a442d05d12dbd5f99a30299fdba5e308677f16d61c342"
+    },
+    {
+      "id": 2,
+      "title": "初版验收与路线讨论",
+      "file": "02-initial.md",
+      "source": "Codex 公共历史",
+      "note": "四条 Codex 会话共用前 20 轮。这里收录源轮次 1–15，附件链接位于对应消息旁。",
+      "first": "T08",
+      "last": "T22",
+      "turns": 15,
+      "messages": 94,
+      "sha256": "1813ee876e92eea192c69814a2ed941154b298cbc7002bf32401b99ae8d4cb7a"
+    },
+    {
+      "id": 3,
+      "title": "Windows 应用方案与第一轮",
+      "file": "03-desktop.md",
+      "source": "Codex 公共历史",
+      "note": "源轮次 16–20。重新阅读作业要求，讨论桌面应用的交互方式并启动第一轮。",
+      "first": "T23",
+      "last": "T27",
+      "turns": 5,
+      "messages": 21,
+      "sha256": "1264b6de102b28bbd6717cb793bcf627f68d02d2cc353bce9ef6c424a6e37a65"
+    },
+    {
+      "id": 4,
+      "title": "中断前后的尝试",
+      "file": "04-original.md",
+      "source": "Codex 原会话",
+      "note": "接在公共历史 T27 之后。来源标记为失败，保留已有的用户与助手文本。",
+      "first": "T28",
+      "last": "T30",
+      "turns": 3,
+      "messages": 9,
+      "sha256": "bc58d483d1b17a2e314ad21e1ed7419c1ebea63d09edf0153d68338339f810e1"
+    },
+    {
+      "id": 5,
+      "title": "归档分支中的提问",
+      "file": "05-archived.md",
+      "source": "Codex 归档分支",
+      "note": "此前的 22 轮已见 T08–T29。这里仅保留该归档分支新增的一次用户提问，未见可见答复。",
+      "first": "T31",
+      "last": "T31",
+      "turns": 1,
+      "messages": 1,
+      "sha256": "4a2c48400462ac0a326c7b30a5813434a2030ffca078722d793a504b4874318f"
+    },
+    {
+      "id": 6,
+      "title": "应用选择与测试范围",
+      "file": "06-design.md",
+      "source": "Codex 分支二",
+      "note": "从 T27 分出。保留关于登录、应用选择、后续计划和中断的讨论。",
+      "first": "T32",
+      "last": "T35",
+      "turns": 4,
+      "messages": 11,
+      "sha256": "27ed67fd54d5df8934d580eb06434df49f899730a4dabb498cea24c1d2a752ce"
+    },
+    {
+      "id": 7,
+      "title": "桌面平台与学生管理应用",
+      "file": "07-workspace.md",
+      "source": "Codex 主线",
+      "note": "从 T27 分出。包含第三至第五轮和副屏约定。来源中上一段未标结束而后出现续接消息，按原顺序保留。",
+      "first": "T36",
+      "last": "T43",
+      "turns": 8,
+      "messages": 112,
+      "sha256": "b1eed3050de5cd67ae82443f9bba6c6492278bf2a720cf261fede2eb7793f2b9"
+    },
+    {
+      "id": 8,
+      "title": "编辑器、修复对照和报告",
+      "file": "08-verification.md",
+      "source": "Codex 主线",
+      "note": "第六至第八轮，包含用例编辑器、修复前后对比和通用性验证。",
+      "first": "T44",
+      "last": "T46",
+      "turns": 3,
+      "messages": 89,
+      "sha256": "97ba39ba5ed5a11975d94645706919967f36ecee9ba19169dfc68ee599fc6c96"
+    },
+    {
+      "id": 9,
+      "title": "第三方应用兼容性验证",
+      "file": "09-applications.md",
+      "source": "Codex 主线",
+      "note": "第九轮，包含应用选择、SumatraPDF、7-Zip 与 Notepad++。7-Zip 有中断及续接记录。",
+      "first": "T47",
+      "last": "T51",
+      "turns": 5,
+      "messages": 115,
+      "sha256": "13fbc0a417e426467e17f170d8026833e45c659502b78c0a637594b1b23ab950"
+    },
+    {
+      "id": 10,
+      "title": "录像与提交准备",
+      "file": "10-delivery.md",
+      "source": "Codex 主线",
+      "note": "第十轮的请求及截至本次导出时可见的回复。导出后继续发生的消息不在此快照中。",
+      "first": "T52",
+      "last": "T52",
+      "turns": 1,
+      "messages": 58,
+      "sha256": "691b4fb081774f2e0b58ab046a411e59cef34dfea6a2459fba3cd5df7e47007e"
+    }
+  ],
+  "attachments": [
+    {
+      "file": "attachments/01-early-dialogue.txt",
+      "title": "早期讨论与实施方案",
+      "sha256": "96be87461d9d73e86fcfcf396440fe387fdb9572d6879461f5816faff0e58747"
+    },
+    {
+      "file": "attachments/02-platform-spec.txt",
+      "title": "平台实施规格",
+      "sha256": "437d58cf6d8c1d8fd56668b2e5615298e308dab0adc80ddac5daec779c5c2f42"
+    },
+    {
+      "file": "attachments/03-interruption.png",
+      "title": "中断提示截图",
+      "sha256": "442376445d7d5494c739f165456b226005e5d9dcf1e7e1e1a78535e02364007e"
+    }
+  ],
+  "reader_sha256": "141046634a95ad2ed8139338642583ea0061ad4b9e985dab9d57b9d31ac57252",
+  "payload_sha256": "86737804cf6654bb63704128d13d204a72f06feb344e3b3b7c96b2bb499255f7"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "学生管理 · 缺失控件",
+  "steps": [
+    {"op": "assert_text", "target": {"control_type": "Text", "automation_id": "ModeLabel"}, "timeout": 5.0, "text": "演示模式"},
+    {"op": "invoke", "target": {"control_type": "Button", "automation_id": "NewStudent"}, "timeout": 5.0},
+    {"op": "set_text", "target": {"control_type": "Edit", "automation_id": "StudentName", "window_name": "新增学生"}, "timeout": 5.0, "text": "陆明远"},
+    {"op": "expand", "target": {"control_type": "ComboBox", "automation_id": "StudentGroup", "window_name": "新增学生"}, "timeout": 5.0},
+    {"op": "select", "target": {"control_type": "ListItem", "name": "软件二班", "window_name": "新增学生", "parent_id": "StudentGroup"}, "timeout": 5.0},
+    {"op": "collapse", "target": {"control_type": "ComboBox", "automation_id": "StudentGroup", "window_name": "新增学生"}, "timeout": 5.0},
+    {"op": "invoke", "target": {"control_type": "Button", "automation_id": "SaveStudent", "window_name": "新增学生"}, "timeout": 5.0},
+    {"op": "assert_text", "target": {"control_type": "Text", "automation_id": "MissingResultCount"}, "timeout": 5.0, "text": "13"},
+    {"op": "assert_text", "target": {"control_type": "Text", "automation_id": "DetailName"}, "timeout": 5.0, "text": "陆明远"},
+    {"op": "assert_text", "target": {"control_type": "Text", "automation_id": "DetailMeta"}, "timeout": 5.0, "text": "S1013  ·  软件二班"}
+  ]
+}

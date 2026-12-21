@@ -1,0 +1,16 @@
+{
+  "name": "Notepad++ · 新进程只读重开三份文档",
+  "steps": [
+    {"op": "assert_selected", "target": {"control_type": "TabItem", "name": "01 课程笔记.txt"}, "text": "已选中", "timeout": 5},
+    {"op": "assert_text", "target": {"control_type": "Pane", "class_name": "Scintilla"}, "text": "PROBEFUZZ DEMO 2026\n软件测试 · 学号 A-01\nHELLO WORLD ✔", "timeout": 5},
+    {"op": "assert_text", "target": {"control_type": "StatusBar", "automation_id": "789"}, "text": "Unix (LF) · UTF-8", "timeout": 5},
+    {"op": "invoke", "target": {"control_type": "MenuItem", "automation_id": "44087"}, "timeout": 5},
+    {"op": "assert_selected", "target": {"control_type": "TabItem", "name": "02 编码验证.txt"}, "text": "已选中", "timeout": 5},
+    {"op": "assert_text", "target": {"control_type": "Pane", "class_name": "Scintilla"}, "text": "资料 Beta\r\n第二行 12\r\n中文 😃", "timeout": 5},
+    {"op": "assert_text", "target": {"control_type": "StatusBar", "automation_id": "789"}, "text": "Windows (CR LF) · UTF-16 LE BOM", "timeout": 5},
+    {"op": "invoke", "target": {"control_type": "MenuItem", "automation_id": "44086"}, "timeout": 5},
+    {"op": "assert_selected", "target": {"control_type": "TabItem", "name": "03 复习记录.txt"}, "text": "已选中", "timeout": 5},
+    {"op": "assert_text", "target": {"control_type": "Pane", "class_name": "Scintilla"}, "text": "复习 C\r\nfinal 97 分", "timeout": 5},
+    {"op": "assert_text", "target": {"control_type": "StatusBar", "automation_id": "789"}, "text": "Windows (CR LF) · UTF-8-BOM", "timeout": 5}
+  ]
+}
